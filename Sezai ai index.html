@@ -8,8 +8,11 @@
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
 body{background:#0d1117;color:#e6edf3;padding:12px}
 .box{max-width:480px;margin:auto;background:#161b22;border:1px solid #30363d;border-radius:12px;overflow:hidden}
-.top{background:#1f242c;padding:12px;border-bottom:1px solid #30363d;display:flex;justify-content:space-between;align-items:center}
+.top{background:#1f242c;padding:12px;border-bottom:1px solid #30363d;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .top b{color:#58a6ff;font-size:16px}
+.top-right{display:flex;align-items:center;gap:8px}
+.voice-toggle{background:#1c232e;color:#e6edf3;border:1px solid #30363d;padding:5px 9px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer}
+.voice-toggle.on{background:#1f3a5f;border-color:#58a6ff;color:#a5d6ff}
 .lvl{background:#121822;padding:8px 12px;font-size:12px;color:#d2a8ff;border-bottom:1px solid #262f3d}
 .langbar{background:#151b24;padding:8px 12px;border-bottom:1px solid #30363d;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .langtitle{font-size:12px;color:#8b949e;font-weight:bold}
@@ -25,6 +28,9 @@ body{background:#0d1117;color:#e6edf3;padding:12px}
 .m{padding:8px 12px;border-radius:10px;max-width:85%;font-size:14px;white-space:pre-line}
 .u{align-self:flex-end;background:#238636;color:#fff}
 .a{align-self:flex-start;background:#21262d;border:1px solid #30363d}
+.msg-text{display:block}
+.spk-btn{margin-top:6px;background:#161b22;color:#79c0ff;border:1px solid #30363d;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer}
+.spk-btn:hover{border-color:#58a6ff}
 .bar{display:flex;padding:10px;gap:6px;background:#1f242c;border-top:1px solid #30363d}
 input{flex:1;padding:10px;border-radius:8px;border:1px solid #30363d;background:#0d1117;color:#fff}
 .send{background:#238636;color:#fff;border:none;padding:0 16px;border-radius:8px;font-weight:bold;cursor:pointer}
@@ -32,7 +38,13 @@ input{flex:1;padding:10px;border-radius:8px;border:1px solid #30363d;background:
 </head>
 <body>
 <div class="box">
-  <div class="top"><b>🤖 Sezai AI</b><span id="cnt" style="font-size:12px;color:#3fb950"></span></div>
+  <div class="top">
+    <b>🤖 Sezai AI</b>
+    <div class="top-right">
+      <button class="voice-toggle on" id="voiceBtn" onclick="sesModuDegistir()">🔊 Ses: Açık</button>
+      <span id="cnt" style="font-size:12px;color:#3fb950"></span>
+    </div>
+  </div>
   <div class="lvl" id="lvl"></div>
   <div class="langbar">
     <span class="langtitle" id="langTitle">Soru Seçebileceğiniz Diller:</span>
@@ -43,7 +55,7 @@ input{flex:1;padding:10px;border-radius:8px;border:1px solid #30363d;background:
   </div>
   <button class="qbtn" id="qbtn" onclick="document.getElementById('ql').classList.toggle('open')">📋 Bana Sorabileceğin Sorular (Tıkla Aç/Kapat) ▾</button>
   <div class="qlist" id="ql"></div>
-  <div class="chat" id="chat"><div class="m a">Merhaba! Ben Sezai AI. Aşağıya sorunu yaz ve yeşil Sor butonuna bas.</div></div>
+  <div class="chat" id="chat"><div class="m a"><span class="msg-text">Merhaba! Ben Sezai AI. Aşağıya sorunu yaz ve yeşil Sor butonuna bas.</span><button class="spk-btn" onclick="sesliOku('Merhaba! Ben Sezai AI. Aşağıya sorunu yaz ve yeşil Sor butonuna bas.', true)">🔊 Dinle</button></div></div>
   <div class="bar">
     <input id="inp" placeholder="Sezai AI'ya sorunu yaz..." onkeydown="if(event.key==='Enter')sor()">
     <button class="send" id="sendBtn" onclick="sor()">Sor</button>
@@ -96,6 +108,7 @@ const QA_EN=[
 ];
 
 let aktifDil="tr";
+let sesAcik=true;
 let birArtibirAsama=0;
 let sarjBekleniyor=false;
 let halHatirBekleniyor=false;
@@ -103,9 +116,39 @@ let halHatirBekleniyor=false;
 const ql=document.getElementById("ql");
 const qbtn=document.getElementById("qbtn");
 const langTitle=document.getElementById("langTitle");
+const voiceBtn=document.getElementById("voiceBtn");
 const inp=document.getElementById("inp");
 const sendBtn=document.getElementById("sendBtn");
 const chatEl=document.getElementById("chat");
+
+function sesliOku(metin, zorla=false){
+  if(!("speechSynthesis" in window))return;
+  if(!sesAcik && !zorla)return;
+  window.speechSynthesis.cancel();
+  const temizMetin=String(metin).replace(/\n+/g,". ");
+  const u=new SpeechSynthesisUtterance(temizMetin);
+  u.lang=aktifDil==="en"?"en-US":"tr-TR";
+  u.rate=1;
+  u.pitch=1;
+  window.speechSynthesis.speak(u);
+}
+
+function sesButonuMetni(){
+  if(aktifDil==="en"){
+    voiceBtn.textContent=sesAcik?"🔊 Voice: On":"🔇 Voice: Off";
+  }else{
+    voiceBtn.textContent=sesAcik?"🔊 Ses: Açık":"🔇 Ses: Kapalı";
+  }
+  voiceBtn.classList.toggle("on",sesAcik);
+}
+
+function sesModuDegistir(){
+  sesAcik=!sesAcik;
+  if(!sesAcik && "speechSynthesis" in window){
+    window.speechSynthesis.cancel();
+  }
+  sesButonuMetni();
+}
 
 function aktifQA(){
   return aktifDil==="en"?QA_EN:QA_TR;
@@ -116,6 +159,7 @@ function arayuzuGuncelle(){
   document.documentElement.lang=aktifDil;
   document.getElementById("btnTR").classList.toggle("active",aktifDil==="tr");
   document.getElementById("btnEN").classList.toggle("active",aktifDil==="en");
+  sesButonuMetni();
 
   if(aktifDil==="en"){
     langTitle.textContent="Question Languages:";
@@ -132,6 +176,10 @@ function arayuzuGuncelle(){
     document.getElementById("cnt").textContent=qa.length+" Soru";
     document.getElementById("lvl").textContent=qa.length<10?"Ben Sezai AI. Henüz çok gelişmedim ("+qa.length+" soru var).":qa.length<50?"Biraz geliştim ("+qa.length+" soru var).":"Artık çok geliştim, birçok soru sorabilirsin!";
   }
+
+  document.querySelectorAll(".spk-btn").forEach(btn=>{
+    btn.textContent=aktifDil==="en"?"🔊 Listen":"🔊 Dinle";
+  });
 
   ql.innerHTML="";
   qa.forEach(x=>{
@@ -157,7 +205,7 @@ function dilSec(yeniDil){
   sarjBekleniyor=false;
   halHatirBekleniyor=false;
   arayuzuGuncelle();
-  ekle(aktifDil==="en"?"Switched to English questions.":"Türkçe sorulara geçildi.","a");
+  ekle(aktifDil==="en"?"Switched to English questions.":"Türkçe sorulara geçildi.","a",false);
 }
 
 function saatHesaplamaSezai(){
@@ -200,11 +248,33 @@ function sarjKontrolSezai(callback){
   });
 }
 
-function ekle(t,cls){const d=document.createElement("div");d.className="m "+cls;d.textContent=t;chatEl.appendChild(d);chatEl.scrollTop=chatEl.scrollHeight;}
+function ekle(t,cls,oku=true){
+  const d=document.createElement("div");
+  d.className="m "+cls;
+
+  const span=document.createElement("span");
+  span.className="msg-text";
+  span.textContent=t;
+  d.appendChild(span);
+
+  if(cls==="a"){
+    const spk=document.createElement("button");
+    spk.className="spk-btn";
+    spk.textContent=aktifDil==="en"?"🔊 Listen":"🔊 Dinle";
+    spk.onclick=()=>sesliOku(t,true);
+    d.appendChild(spk);
+    if(oku){
+      sesliOku(t,false);
+    }
+  }
+
+  chatEl.appendChild(d);
+  chatEl.scrollTop=chatEl.scrollHeight;
+}
 
 function sor(){
   const t=inp.value.trim();if(!t)return;
-  ekle(t,"u");inp.value="";
+  ekle(t,"u",false);inp.value="";
   const q=t.toLowerCase();
   const qa=aktifQA();
   let ans=null;
@@ -266,7 +336,7 @@ function sor(){
       }else if(hit.c==="__SARJ__"){
         sarjBekleniyor=true;
         sarjKontrolSezai(function(mesaj){
-          ekle(mesaj,"a");
+          ekle(mesaj,"a",true);
         });
         return;
       }else{
@@ -281,7 +351,7 @@ function sor(){
       ans=String(o==="+"?a+b:o==="-"?a-b:o==="/"?(b?a/b:(aktifDil==="en"?"Cannot divide by 0":"0'a bölünmez")):a*b);
     }
   }
-  ekle(ans||(aktifDil==="en"?"Not developed enough yet, I don't know that. Pick from the list above!":"Daha çok gelişmedim, bunu bilmiyorum. Üstteki listeden seçebilirsin!"),"a");
+  ekle(ans||(aktifDil==="en"?"Not developed enough yet, I don't know that. Pick from the list above!":"Daha çok gelişmedim, bunu bilmiyorum. Üstteki listeden seçebilirsin!"),"a",true);
 }
 
 arayuzuGuncelle();

@@ -51,7 +51,7 @@ const QA=[
   {k:["sahur","yemeye devam"],s:"Sahur bittiğinde yemeye devam etmek sorun olur mu?",c:"Evet, sorun olur ve orucu bozar. İmsak vakti girince yeme-içme bırakılmalıdır."},
   {k:["ramazan","sahur bitmiş","hiçbir şey yemememiz","bayram"],s:"Ramazan ayında oruç zamanında sahur bitmiş iken hiçbir şey yemememiz mi gerekir?",c:"Evet, oruç tutarken sahur bitip imsak vakti girince hiçbir şey yemememiz ve içmememiz gerekir. Not: Ramazan Bayramı günlerinde ise oruç tutulmaz."}
 ];
-let birArtibirBekleniyor=false;
+let birArtibirAsama=0;
 const ql=document.getElementById("ql");
 document.getElementById("cnt").textContent=QA.length+" Soru";
 document.getElementById("lvl").textContent=QA.length<10?"Ben Sezai AI. Henüz çok gelişmedim ("+QA.length+" soru var).":QA.length<50?"Biraz geliştim ("+QA.length+" soru var).":"Artık çok geliştim, birçok soru sorabilirsin!";
@@ -75,16 +75,29 @@ function sor(){
   ekle(t,"u");i.value="";
   const q=t.toLowerCase();
   let ans=null;
-  if(birArtibirBekleniyor && (q.includes("hayır")||q.includes("3"))){
-    ans="Senin saf evreninde böyleyse tamam, ama doğrusu bu: 2";
-    birArtibirBekleniyor=false;
+  if(birArtibirAsama===3){
+    ans="O zaman sen de her şeyi soran safsın.";
+    birArtibirAsama=0;
+  }
+  if(!ans && birArtibirAsama===2){
+    if(q.includes("hayır")||q.includes("istemiyorum")||q.includes("yok")){
+      ans="O zaman neden saf saf şeyler söylüyorsun?";
+      birArtibirAsama=3;
+    }else if(q.includes("evet")||q.includes("anlat")||q.includes("isterim")||q.includes("tamam")){
+      ans="Tabii, senin aklın çok fazla gedik olduğundan bayağı beyinsiz olduğundan sen bilemeyebilirsin ama cevabı 2.";
+      birArtibirAsama=0;
+    }
+  }
+  if(!ans && birArtibirAsama===1 && (q.includes("hayır")||q.includes("3"))){
+    ans="Senin saf evreninde böyleyse tamam, ama doğrusu bu: 2. Ama sen daha anlamadıysan birazcık daha anlatabilirim, ister misin?";
+    birArtibirAsama=2;
   }
   if(!ans && /^1\s*\+\s*1(?:\s*kaç\s*eder\??)?$/.test(q)){
     ans="2";
-    birArtibirBekleniyor=true;
+    birArtibirAsama=1;
   }
   if(!ans){
-    birArtibirBekleniyor=false;
+    birArtibirAsama=0;
     const hit=QA.find(x=>x.k.some(w=>q.includes(w)));
     if(hit)ans=hit.c;
   }

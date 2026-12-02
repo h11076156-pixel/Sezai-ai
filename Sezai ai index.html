@@ -378,24 +378,22 @@ function sor(){
   if(!ans && birArtibirAsama===3){
     ans=aktifDil==="en"?"Then you're clueless asking everything too.":"O zaman sen de her şeyi soran safsın.";
     birArtibirAsama=0;
-  }
-  if(!ans && birArtibirAsama===2){
+  }else if(!ans && birArtibirAsama===2){
     if(q.includes("hayır")||q.includes("istemiyorum")||q.includes("yok")||q.includes("no")){
       ans=aktifDil==="en"?"Then why are you saying silly things?":"O zaman neden saf saf şeyler söylüyorsun?";
       birArtibirAsama=3;
-    }else if(q.includes("evet")||q.includes("anlat")||q.includes("isterim")||q.includes("tamam")||q.includes("yes")||q.includes("sure")||q.includes("ok")){
+    }else{
       ans=aktifDil==="en"?"Sure, you might miss it, but the answer is 2.":"Tabii, senin aklın çok fazla gedik olduğundan bayağı beyinsiz olduğundan sen bilemeyebilirsin ama cevabı 2.";
       birArtibirAsama=0;
     }
-  }
-  if(!ans && birArtibirAsama===1 && (q.includes("hayır")||q.includes("no")||q.includes("3"))){
+  }else if(!ans && birArtibirAsama===1){
     ans=aktifDil==="en"?"In your world maybe, but it's 2. Want me to explain a bit more?":"Senin saf evreninde böyleyse tamam, ama doğrusu bu: 2. Ama sen daha anlamadıysan birazcık daha anlatabilirim, ister misin?";
     birArtibirAsama=2;
-  }
-  if(!ans && /^(?:what\s+is\s+)?1\s*\+\s*1(?:\s*(?:kaç\s*eder|\?))?$/.test(q)){
+  }else if(!ans && /^(?:what\s+is\s+)?1\s*\+\s*1(?:\s*(?:kaç\s*eder|\?))?$/.test(q)){
     ans="2";
     birArtibirAsama=1;
   }
+
   if(!ans){
     birArtibirAsama=0;
     const hit=qa.find(x=>x.k.some(w=>q.includes(w)));

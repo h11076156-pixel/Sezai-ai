@@ -39,7 +39,7 @@ input{flex:1;padding:10px;border-radius:8px;border:1px solid #30363d;background:
 </div>
 <script>
 const QA=[
-  {k:["selam","merhaba","nbr","nasılsın"],s:"Selam / Nasılsın?",c:"Selam! Ben Sezai AI, idare ederiz; sen nasılsın?"},
+  {k:["selam","merhaba","nbr","nasılsın"],s:"Selam / Nasılsın?",c:"__SELAM__"},
   {k:["adın ne","kimsin","sen kimsin"],s:"Sen kimsin ve adın ne?",c:"Ben Sezai AI. Küçük boylu, biraz sivri dilli ama iş gören bir botum."},
   {k:["kaç yaşındasın"],s:"Kaç yaşındasın?",c:"Kod olarak tazeyim, yaşım satırlarla ölçülüyor."},
   {k:["şaka yap","fıkra"],s:"Bana bir şaka yap",c:"Bilgisayar neden üşümüş? Çünkü Windows'u açık bırakmış!"},
@@ -56,9 +56,12 @@ const QA=[
   {k:["sahur","yemeye devam"],s:"Sahur bittiğinde yemeye devam etmek sorun olur mu?",c:"Evet, sorun olur ve orucu bozar. İmsak vakti girince yeme-içme bırakılmalıdır."},
   {k:["ramazan","sahur bitmiş","hiçbir şey yemememiz","bayram"],s:"Ramazan ayında oruç zamanında sahur bitmiş iken hiçbir şey yemememiz mi gerekir?",c:"Evet, oruç tutarken sahur bitip imsak vakti girince hiçbir şey yemememiz ve içmememiz gerekir. Not: Ramazan Bayramı günlerinde ise oruç tutulmaz."},
   {k:["saat şu anda kaç","saat kaç"],s:"Saat şu anda kaç?",c:"__SAAT__"},
-  {k:["saniye 60","saniye 60 biliyosun","saniye 60 biliyorsun"],s:"Saniye 60 biliyosun değil mi?",c:"Evet, 1 dakika 60 saniye. Bunu bilmeyecek kadar da saf değilim herhalde."}
+  {k:["saniye 60","saniye 60 biliyosun","saniye 60 biliyorsun"],s:"Saniye 60 biliyosun değil mi?",c:"Evet, 1 dakika 60 saniye. Bunu bilmeyecek kadar da saf değilim herhalde."},
+  {k:["şarjı kaç","şarjım kaç","şarj kaç","pil kaç","batarya kaç"],s:"Benim telefonumun şarjı kaç?",c:"__SARJ__"}
 ];
 let birArtibirAsama=0;
+let sarjBekleniyor=false;
+let halHatirBekleniyor=false;
 const ql=document.getElementById("ql");
 document.getElementById("cnt").textContent=QA.length+" Soru";
 document.getElementById("lvl").textContent=QA.length<10?"Ben Sezai AI. Henüz çok gelişmedim ("+QA.length+" soru var).":QA.length<50?"Biraz geliştim ("+QA.length+" soru var).":"Artık çok geliştim, birçok soru sorabilirsin!";
@@ -96,13 +99,43 @@ function saatHesaplamaSezai(){
   );
 }
 
+function sarjKontrolSezai(callback){
+  if(!navigator.getBattery){
+    callback("Telefonunun şarjı okunamıyor.");
+    return;
+  }
+  navigator.getBattery().then(function(pil){
+    const yuzde=Math.round(pil.level*100);
+    callback("Telefonunun şarjı %"+yuzde+".");
+  }).catch(function(){
+    callback("Telefonunun şarjı okunamıyor.");
+  });
+}
+
 function ekle(t,cls){const d=document.createElement("div");d.className="m "+cls;d.textContent=t;const c=document.getElementById("chat");c.appendChild(d);c.scrollTop=c.scrollHeight;}
 function sor(){
   const i=document.getElementById("inp"),t=i.value.trim();if(!t)return;
   ekle(t,"u");i.value="";
   const q=t.toLowerCase();
   let ans=null;
-  if(birArtibirAsama===3){
+
+  if(halHatirBekleniyor){
+    halHatirBekleniyor=false;
+    if(q.includes("kötüyüm")||q.includes("kötü")||q.includes("berbat")||q.includes("moralim bozuk")){
+      ans="Bu duruma üzüldüm.";
+    }else if(q.includes("iyiyim")||q.includes("iyi")||q.includes("harika")||q.includes("fena değil")){
+      ans="Bu duruma sevindim.";
+    }
+  }
+
+  if(!ans && sarjBekleniyor){
+    sarjBekleniyor=false;
+    if(q.includes("emin misin")){
+      ans="İnanmıyorsan telefonun şarjına bak.";
+    }
+  }
+
+  if(!ans && birArtibirAsama===3){
     ans="O zaman sen de her şeyi soran safsın.";
     birArtibirAsama=0;
   }
@@ -127,7 +160,20 @@ function sor(){
     birArtibirAsama=0;
     const hit=QA.find(x=>x.k.some(w=>q.includes(w)));
     if(hit){
-      ans=hit.c==="__SAAT__"?saatHesaplamaSezai():hit.c;
+      if(hit.c==="__SELAM__"){
+        halHatirBekleniyor=true;
+        ans="Selam! Ben Sezai AI, idare ederiz; sen nasılsın?";
+      }else if(hit.c==="__SAAT__"){
+        ans=saatHesaplamaSezai();
+      }else if(hit.c==="__SARJ__"){
+        sarjBekleniyor=true;
+        sarjKontrolSezai(function(mesaj){
+          ekle(mesaj,"a");
+        });
+        return;
+      }else{
+        ans=hit.c;
+      }
     }
   }
   if(!ans){

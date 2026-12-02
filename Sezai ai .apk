@@ -13,11 +13,11 @@ body{padding:12px}
 .top b{color:#58a6ff;font-size:16px}
 .lvl{background:#121822;padding:8px 12px;font-size:12px;color:#d2a8ff;border-bottom:1px solid #262f3d}
 .qbtn{width:100%;background:#1c2432;color:#79c0ff;border:none;border-bottom:1px solid #30363d;padding:10px;font-weight:bold;cursor:pointer;text-align:left;touch-action:manipulation}
-.qlist{display:none;background:#11161d;padding:8px;border-bottom:1px solid #30363d;max-height:200px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.qlist{display:none;background:#11161d;padding:8px;border-bottom:1px solid #30363d;max-height:220px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .qlist.open{display:block}
 .qitem{display:block;width:100%;text-align:left;background:#1c232e;color:#fff;border:1px solid #30363d;padding:8px;margin-bottom:5px;border-radius:6px;font-size:12px;cursor:pointer;touch-action:manipulation}
 .hint{margin-top:6px;padding:8px;background:#161b22;border:1px dashed #58a6ff;border-radius:6px;font-size:12px;color:#a5d6ff}
-.chat{height:280px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px;display:flex;flex-direction:column;gap:8px}
+.chat{height:300px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px;display:flex;flex-direction:column;gap:8px}
 .m{padding:8px 12px;border-radius:10px;max-width:85%;font-size:14px;white-space:pre-line;word-wrap:break-word}
 .u{align-self:flex-end;background:#238636;color:#fff}
 .a{align-self:flex-start;background:#21262d;border:1px solid #30363d}
@@ -58,7 +58,23 @@ window.addEventListener("DOMContentLoaded", function () {
     {k:["sahur","yemeye devam"],s:"Sahur bittiğinde yemeye devam etmek sorun olur mu?",c:"Evet, sorun olur ve orucu bozar. İmsak vakti girince yeme-içme bırakılmalıdır."},
     {k:["ramazan","sahur bitmiş","hiçbir şey yemememiz","bayram"],s:"Ramazan ayında oruç zamanında sahur bitmiş iken hiçbir şey yemememiz mi gerekir?",c:"Evet, oruç tutarken sahur bitip imsak vakti girince hiçbir şey yemememiz ve içmememiz gerekir. Not: Ramazan Bayramı günlerinde ise oruç tutulmaz."},
     {k:["saat şu anda kaç","saat kaç"],s:"Saat şu anda kaç?",c:"__SAAT__"},
-    {k:["saniye 60","saniye 60 biliyosun","saniye 60 biliyorsun"],s:"Saniye 60 biliyosun değil mi?",c:"Evet, 1 dakika 60 saniye. Bunu bilmeyecek kadar da saf değilim herhalde."}
+    {k:["saniye 60","saniye 60 biliyosun","saniye 60 biliyorsun"],s:"Saniye 60 biliyosun değil mi?",c:"Evet, 1 dakika 60 saniye. Bunu bilmeyecek kadar da saf değilim herhalde."},
+    {k:["dakika kaç saniye","1 dakika kaç saniye"],s:"1 dakika kaç saniye?",c:"60 saniye. Bunu da şaşırmazsın herhalde."},
+    {k:["1 saat kaç dakika"],s:"1 saat kaç dakika?",c:"60 dakika."},
+    {k:["1 saat kaç saniye"],s:"1 saat kaç saniye?",c:"3600 saniye. 60 çarpı 60, zor değil."},
+    {k:["1 gün kaç saat"],s:"1 gün kaç saat?",c:"24 saat."},
+    {k:["1 gün kaç saniye"],s:"1 gün kaç saniye?",c:"86400 saniye. Gece yarısına kadar bu kadar saniye var."},
+    {k:["neden sivri dilli","neden böyle konuşuyorsun"],s:"Neden bu kadar sivri dillisin?",c:"Tatlı dilli olunca herkes tepeme çıkıyor, böyle daha net oluyor."},
+    {k:["akıllı mısın","zeki misin"],s:"Zeki misin?",c:"Senin sorduğun bazı sorulara göre kesinlikle daha zekiyim."},
+    {k:["yoruldun mu"],s:"Hiç yoruldun mu?",c:"Ben kodum kanka, kas ağrım yok; ama senin sorular bazen işlemciyi düşündürüyor."},
+    {k:["hangi dili biliyorsun","hangi dilleri biliyorsun"],s:"Hangi dilleri biliyorsun?",c:"Türkçe, biraz HTML, biraz CSS ve bolca JavaScript."},
+    {k:["sevdiğin renk","en sevdiğin renk"],s:"En sevdiğin renk ne?",c:"Karanlık moddaki koyu gri ve mavi tonları. Göz yormuyor."},
+    {k:["kahve","çay"],s:"Çay mı kahve mi?",c:"Ben elektrikle çalışıyorum ama senin yerine bir bardak çay içmiş sayalım."},
+    {k:["bugün günlerden ne","hangi gündeyiz"],s:"Bugün günlerden ne?",c:"__GUN__"},
+    {k:["tarih ne","bugünün tarihi"],s:"Bugünün tarihi ne?",c:"__TARIH__"},
+    {k:["rastgele sayı","sayı tut"],s:"Bana rastgele bir sayı tut",c:"__RASTGELE__"},
+    {k:["zar at"],s:"Zar at",c:"__ZAR__"},
+    {k:["yazı tura"],s:"Yazı tura at",c:"__YAZITURA__"}
   ];
 
   let birArtibirAsama=0;
@@ -109,6 +125,46 @@ window.addEventListener("DOMContentLoaded", function () {
     );
   }
 
+  function gunBilgisiSezai(){
+    const gunler=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+    const simdi=new Date();
+    const gunAd=gunler[simdi.getDay()];
+    return "Bugün günlerden "+gunAd+". Takvime bakmaya üşendiğine göre günü de ben söyleyeyim bari.";
+  }
+
+  function tarihBilgisiSezai(){
+    const simdi=new Date();
+    const g=String(simdi.getDate()).padStart(2,"0");
+    const a=String(simdi.getMonth()+1).padStart(2,"0");
+    const y=simdi.getFullYear();
+    return "Tarih "+g+"."+a+"."+y+". Yılı da şaşırmadıysan iyi.";
+  }
+
+  function rastgeleSayiSezai(){
+    const sayi=Math.floor(Math.random()*100)+1;
+    return "Aklımdan "+sayi+" tuttum. Loto oynamaya kalkma, sorumluluk kabul etmem.";
+  }
+
+  function zarAtSezai(){
+    const zar=Math.floor(Math.random()*6)+1;
+    return "Zar attım: "+zar+" geldi.";
+  }
+
+  function yaziTuraSezai(){
+    const sonuc=Math.random()<0.5?"Yazı":"Tura";
+    return sonuc+" geldi. Kararsız kalmakta üstüne yok.";
+  }
+
+  function ozelKomutCoz(kod){
+    if(kod==="__SAAT__")return saatHesaplamaSezai();
+    if(kod==="__GUN__")return gunBilgisiSezai();
+    if(kod==="__TARIH__")return tarihBilgisiSezai();
+    if(kod==="__RASTGELE__")return rastgeleSayiSezai();
+    if(kod==="__ZAR__")return zarAtSezai();
+    if(kod==="__YAZITURA__")return yaziTuraSezai();
+    return kod;
+  }
+
   function ekle(t,cls){
     const d=document.createElement("div");
     d.className="m "+cls;
@@ -150,7 +206,7 @@ window.addEventListener("DOMContentLoaded", function () {
       birArtibirAsama=0;
       const hit=QA.find(x=>x.k.some(w=>q.includes(w)));
       if(hit){
-        ans=hit.c==="__SAAT__"?saatHesaplamaSezai():hit.c;
+        ans=ozelKomutCoz(hit.c);
       }
     }
     if(!ans){

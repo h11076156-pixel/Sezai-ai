@@ -56,7 +56,8 @@ const QA=[
   {k:["sahur","yemeye devam"],s:"Sahur bittiğinde yemeye devam etmek sorun olur mu?",c:"Evet, sorun olur ve orucu bozar. İmsak vakti girince yeme-içme bırakılmalıdır."},
   {k:["ramazan","sahur bitmiş","hiçbir şey yemememiz","bayram"],s:"Ramazan ayında oruç zamanında sahur bitmiş iken hiçbir şey yemememiz mi gerekir?",c:"Evet, oruç tutarken sahur bitip imsak vakti girince hiçbir şey yemememiz ve içmememiz gerekir. Not: Ramazan Bayramı günlerinde ise oruç tutulmaz."},
   {k:["saat şu anda kaç","saat kaç"],s:"Saat şu anda kaç?",c:"__SAAT__"},
-  {k:["saniye 60","saniye 60 biliyosun","saniye 60 biliyorsun"],s:"Saniye 60 biliyosun değil mi?",c:"Evet, 1 dakika 60 saniye. Bunu bilmeyecek kadar da saf değilim herhalde."}
+  {k:["saniye 60","saniye 60 biliyosun","saniye 60 biliyorsun"],s:"Saniye 60 biliyosun değil mi?",c:"Evet, 1 dakika 60 saniye. Bunu bilmeyecek kadar da saf değilim herhalde."},
+  {k:["şarjı kaç","şarjım kaç","şarj kaç","pil kaç","batarya kaç"],s:"Benim telefonumun şarjı kaç?",c:"__SARJ__"}
 ];
 let birArtibirAsama=0;
 const ql=document.getElementById("ql");
@@ -96,6 +97,28 @@ function saatHesaplamaSezai(){
   );
 }
 
+function sarjKontrolSezai(callback){
+  if(!navigator.getBattery){
+    callback("Şarj bilgisine buradan ulaşamadım. Tarayıcı ya da WebView pil bilgisini gizliyor, kendi gözünle bakıver bir zahmet.");
+    return;
+  }
+  navigator.getBattery().then(function(pil){
+    const yuzde=Math.round(pil.level*100);
+    const durum=pil.charging?"Şu an şarja takılı, doluyor.":"Şu an şarja takılı değil.";
+    let yorum="";
+    if(yuzde<=15 && !pil.charging){
+      yorum=" Şarj kritik seviyede, kapanırsa beni suçlama!";
+    }else if(yuzde===100){
+      yorum=" Tam %100 dolu, fişi çekmeyi unutma bari.";
+    }else{
+      yorum=" İdare eder, daha idare eder.";
+    }
+    callback("Telefonunun şarjı %"+yuzde+". "+durum+yorum);
+  }).catch(function(){
+    callback("Şarjı okuyamadım kanka. Cihaz pil bilgisini paylaşmaya izin vermedi.");
+  });
+}
+
 function ekle(t,cls){const d=document.createElement("div");d.className="m "+cls;d.textContent=t;const c=document.getElementById("chat");c.appendChild(d);c.scrollTop=c.scrollHeight;}
 function sor(){
   const i=document.getElementById("inp"),t=i.value.trim();if(!t)return;
@@ -127,7 +150,16 @@ function sor(){
     birArtibirAsama=0;
     const hit=QA.find(x=>x.k.some(w=>q.includes(w)));
     if(hit){
-      ans=hit.c==="__SAAT__"?saatHesaplamaSezai():hit.c;
+      if(hit.c==="__SAAT__"){
+        ans=saatHesaplamaSezai();
+      }else if(hit.c==="__SARJ__"){
+        sarjKontrolSezai(function(mesaj){
+          ekle(mesaj,"a");
+        });
+        return;
+      }else{
+        ans=hit.c;
+      }
     }
   }
   if(!ans){

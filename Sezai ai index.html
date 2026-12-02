@@ -17,7 +17,7 @@ body{background:#0d1117;color:#e6edf3;padding:12px}
 .qitem{display:block;width:100%;text-align:left;background:#1c232e;color:#fff;border:1px solid #30363d;padding:7px;margin-bottom:5px;border-radius:6px;font-size:12px}
 .hint{margin-top:6px;padding:8px;background:#161b22;border:1px dashed #58a6ff;border-radius:6px;font-size:12px;color:#a5d6ff}
 .chat{height:280px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-.m{padding:8px 12px;border-radius:10px;max-width:85%;font-size:14px}
+.m{padding:8px 12px;border-radius:10px;max-width:85%;font-size:14px;white-space:pre-line}
 .u{align-self:flex-end;background:#238636;color:#fff}
 .a{align-self:flex-start;background:#21262d;border:1px solid #30363d}
 .bar{display:flex;padding:10px;gap:6px;background:#1f242c;border-top:1px solid #30363d}
@@ -49,7 +49,9 @@ const QA=[
   {k:["1 + 1","1+1"],s:"1 + 1 kaç eder?",c:"2",ipucu:"Bunu dersen — 'hayır 3 eder' dersen — sana bir mesaj gelecek!"},
   {k:["sakız"],s:"Oruçluyken sakız çiğnemek sorun olur mu?",c:"Evet, sorun olur. Sakızdaki katkı ve tatlandırıcılar mideye ulaştığı için orucu bozar."},
   {k:["sahur","yemeye devam"],s:"Sahur bittiğinde yemeye devam etmek sorun olur mu?",c:"Evet, sorun olur ve orucu bozar. İmsak vakti girince yeme-içme bırakılmalıdır."},
-  {k:["ramazan","sahur bitmiş","hiçbir şey yemememiz","bayram"],s:"Ramazan ayında oruç zamanında sahur bitmiş iken hiçbir şey yemememiz mi gerekir?",c:"Evet, oruç tutarken sahur bitip imsak vakti girince hiçbir şey yemememiz ve içmememiz gerekir. Not: Ramazan Bayramı günlerinde ise oruç tutulmaz."}
+  {k:["ramazan","sahur bitmiş","hiçbir şey yemememiz","bayram"],s:"Ramazan ayında oruç zamanında sahur bitmiş iken hiçbir şey yemememiz mi gerekir?",c:"Evet, oruç tutarken sahur bitip imsak vakti girince hiçbir şey yemememiz ve içmememiz gerekir. Not: Ramazan Bayramı günlerinde ise oruç tutulmaz."},
+  {k:["saat şu anda kaç","saat kaç"],s:"Saat şu anda kaç?",c:"__SAAT__"},
+  {k:["saniye 60","saniye 60 biliyosun","saniye 60 biliyorsun"],s:"Saniye 60 biliyosun değil mi?",c:"Evet, 1 dakika 60 saniye. Bunu bilmeyecek kadar da saf değilim herhalde."}
 ];
 let birArtibirAsama=0;
 const ql=document.getElementById("ql");
@@ -69,6 +71,26 @@ QA.forEach(x=>{
   };
   ql.appendChild(b);
 });
+
+function saatHesaplamaSezai(){
+  const simdi=new Date();
+  const saat=simdi.getHours();
+  const dakika=simdi.getMinutes();
+  const saniye=simdi.getSeconds();
+  const formatliSaat=[saat,dakika,saniye].map(v=>String(v).padStart(2,"0")).join(":");
+  const gecenSaniye=saat*3600+dakika*60+saniye;
+  const kalanSaniye=86400-gecenSaniye;
+  const gunYuzdesi=((gecenSaniye/86400)*100).toFixed(1);
+  const toplamDeger=saat+dakika+saniye;
+  const tekMiCiftMi=toplamDeger%2===0?"çift":"tek";
+
+  return (
+    "Saat tam "+formatliSaat+" ("+saat+" saat, "+dakika+" dakika, "+saniye+" saniye).\n"+
+    "Bugün "+gecenSaniye+" saniye geçmiş, gece yarısına "+kalanSaniye+" saniye kalmış (günün %"+gunYuzdesi+"'i tamamlandı).\n"+
+    "Saat + dakika + saniye = "+toplamDeger+" ("+tekMiCiftMi+" sayı). Al bakalım, bu hesapla saatine bakıp hâlâ geç kalıyorsan diyecek sözüm yok."
+  );
+}
+
 function ekle(t,cls){const d=document.createElement("div");d.className="m "+cls;d.textContent=t;const c=document.getElementById("chat");c.appendChild(d);c.scrollTop=c.scrollHeight;}
 function sor(){
   const i=document.getElementById("inp"),t=i.value.trim();if(!t)return;
@@ -99,7 +121,9 @@ function sor(){
   if(!ans){
     birArtibirAsama=0;
     const hit=QA.find(x=>x.k.some(w=>q.includes(w)));
-    if(hit)ans=hit.c;
+    if(hit){
+      ans=hit.c==="__SAAT__"?saatHesaplamaSezai():hit.c;
+    }
   }
   if(!ans){
     const m=q.match(/(\d+)\s*([x×*+\-/])\s*(\d+)/);

@@ -11,10 +11,15 @@ body{background:#0d1117;color:#e6edf3;padding:12px}
 .top{background:#1f242c;padding:12px;border-bottom:1px solid #30363d;display:flex;justify-content:space-between;align-items:center}
 .top b{color:#58a6ff;font-size:16px}
 .lvl{background:#121822;padding:8px 12px;font-size:12px;color:#d2a8ff;border-bottom:1px solid #262f3d}
+.langbar{background:#151b24;padding:8px 12px;border-bottom:1px solid #30363d;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.langtitle{font-size:12px;color:#8b949e;font-weight:bold}
+.langbtns{display:flex;gap:6px}
+.langbtn{background:#1c232e;color:#e6edf3;border:1px solid #30363d;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer}
+.langbtn.active{background:#1f6feb;border-color:#58a6ff;color:#fff}
 .qbtn{width:100%;background:#1c2432;color:#79c0ff;border:none;border-bottom:1px solid #30363d;padding:10px;font-weight:bold;cursor:pointer;text-align:left}
 .qlist{display:none;background:#11161d;padding:8px;border-bottom:1px solid #30363d}
 .qlist.open{display:block}
-.qitem{display:block;width:100%;text-align:left;background:#1c232e;color:#fff;border:1px solid #30363d;padding:7px;margin-bottom:5px;border-radius:6px;font-size:12px}
+.qitem{display:block;width:100%;text-align:left;background:#1c232e;color:#fff;border:1px solid #30363d;padding:7px;margin-bottom:5px;border-radius:6px;font-size:12px;cursor:pointer}
 .hint{margin-top:6px;padding:8px;background:#161b22;border:1px dashed #58a6ff;border-radius:6px;font-size:12px;color:#a5d6ff}
 .chat{height:280px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
 .m{padding:8px 12px;border-radius:10px;max-width:85%;font-size:14px;white-space:pre-line}
@@ -22,29 +27,37 @@ body{background:#0d1117;color:#e6edf3;padding:12px}
 .a{align-self:flex-start;background:#21262d;border:1px solid #30363d}
 .bar{display:flex;padding:10px;gap:6px;background:#1f242c;border-top:1px solid #30363d}
 input{flex:1;padding:10px;border-radius:8px;border:1px solid #30363d;background:#0d1117;color:#fff}
-.send{background:#238636;color:#fff;border:none;padding:0 16px;border-radius:8px;font-weight:bold}
+.send{background:#238636;color:#fff;border:none;padding:0 16px;border-radius:8px;font-weight:bold;cursor:pointer}
 </style>
 </head>
 <body>
 <div class="box">
   <div class="top"><b>🤖 Sezai AI</b><span id="cnt" style="font-size:12px;color:#3fb950"></span></div>
   <div class="lvl" id="lvl"></div>
-  <button class="qbtn" onclick="document.getElementById('ql').classList.toggle('open')">📋 Bana Sorabileceğin Sorular (Tıkla Aç/Kapat) ▾</button>
+  <div class="langbar">
+    <span class="langtitle" id="langTitle">Soru Seçebileceğiniz Diller:</span>
+    <div class="langbtns">
+      <button class="langbtn active" id="btnTR" onclick="dilSec('tr')">🇹🇷 Türkçe</button>
+      <button class="langbtn" id="btnEN" onclick="dilSec('en')">🇬🇧 İngilizce</button>
+    </div>
+  </div>
+  <button class="qbtn" id="qbtn" onclick="document.getElementById('ql').classList.toggle('open')">📋 Bana Sorabileceğin Sorular (Tıkla Aç/Kapat) ▾</button>
   <div class="qlist" id="ql"></div>
   <div class="chat" id="chat"><div class="m a">Merhaba! Ben Sezai AI. Aşağıya sorunu yaz ve yeşil Sor butonuna bas.</div></div>
   <div class="bar">
     <input id="inp" placeholder="Sezai AI'ya sorunu yaz..." onkeydown="if(event.key==='Enter')sor()">
-    <button class="send" onclick="sor()">Sor</button>
+    <button class="send" id="sendBtn" onclick="sor()">Sor</button>
   </div>
 </div>
 <script>
-const QA=[
+const QA_TR=[
   {k:["selam","merhaba","nbr","nasılsın"],s:"Selam / Nasılsın?",c:"__SELAM__"},
   {k:["adın ne","kimsin","sen kimsin"],s:"Sen kimsin ve adın ne?",c:"Ben Sezai AI. Küçük boylu, biraz sivri dilli ama iş gören bir botum."},
   {k:["kaç yaşındasın"],s:"Kaç yaşındasın?",c:"Kod olarak tazeyim, yaşım satırlarla ölçülüyor."},
   {k:["şaka yap","fıkra"],s:"Bana bir şaka yap",c:"Bilgisayar neden üşümüş? Çünkü Windows'u açık bırakmış!"},
   {k:["günün sözü","tavsiye","öğüt"],s:"Bana bir tavsiye ver",c:"Kod yazarken önce yedek al, sonra kurcala; kafan rahat olsun."},
   {k:["başkent","türkiye'nin başkenti","turkiyenin baskenti"],s:"Türkiye'nin başkenti neresidir?",c:"Ankara."},
+  {k:["amerika","abd","amerika birleşik devletleri","usa"],s:"Amerika Birleşik Devletleri'nin başkenti neresidir?",c:"Washington, D.C."},
   {k:["5 x 5","5x5","5×5"],s:"5 x 5 kaç eder?",c:"25"},
   {k:["125 x 3","125x3","125×3"],s:"125 x 3 kaç eder?",c:"375"},
   {k:["8 x 9","8x9","8×9"],s:"8 x 9 kaç eder?",c:"72"},
@@ -60,26 +73,92 @@ const QA=[
   {k:["saniye 60","saniye 60 biliyosun","saniye 60 biliyorsun"],s:"Saniye 60 biliyosun değil mi?",c:"Evet, 1 dakika 60 saniye. Bunu bilmeyecek kadar da saf değilim herhalde."},
   {k:["şarjı kaç","şarjım kaç","şarj kaç","pil kaç","batarya kaç"],s:"Benim telefonumun şarjı kaç?",c:"__SARJ__"}
 ];
+
+const QA_EN=[
+  {k:["hello","hi","hey","how are you","what's up"],s:"Hello / How are you?",c:"__SELAM__"},
+  {k:["your name","who are you"],s:"Who are you and what is your name?",c:"I am Sezai AI. Small, a bit sharp-tongued, but I get things done."},
+  {k:["how old are you"],s:"How old are you?",c:"Fresh in code, my age is measured in lines."},
+  {k:["tell me a joke","joke"],s:"Tell me a joke",c:"Why was the computer cold? Because it left its Windows open!"},
+  {k:["give me advice","advice","tip"],s:"Give me a piece of advice",c:"Back up your code first, then experiment so you stay stress-free."},
+  {k:["capital of turkey","turkey capital"],s:"What is the capital of Turkey?",c:"Ankara."},
+  {k:["capital of united states","capital of us","capital of usa","united states capital","us capital","usa capital"],s:"What is the capital of the United States?",c:"Washington, D.C."},
+  {k:["5 x 5","5x5","5×5"],s:"What is 5 x 5?",c:"25"},
+  {k:["125 x 3","125x3","125×3"],s:"What is 125 x 3?",c:"375"},
+  {k:["8 x 9","8x9","8×9"],s:"What is 8 x 9?",c:"72"},
+  {k:["6 x 6","6x6","6×6"],s:"What is 6 x 6?",c:"36"},
+  {k:["8 + 10","8+10"],s:"What is 8 + 10?",c:"18"},
+  {k:["1 + 2","1+2"],s:"What is 1 + 2?",c:"3"},
+  {k:["1 + 1 + 1","1+1+1"],s:"What is 1 + 1 + 1?",c:"3"},
+  {k:["1 + 1","1+1"],s:"What is 1 + 1?",c:"2",ipucu:"If you say 'no, it is 3', you will get a special reply!"},
+  {k:["what time is it","time"],s:"What time is it right now?",c:"__SAAT__"},
+  {k:["60 seconds","minute is 60"],s:"A minute has 60 seconds, right?",c:"Yes, 1 minute is 60 seconds. Not clueless enough to miss that."},
+  {k:["battery","charge"],s:"What is my phone battery percentage?",c:"__SARJ__"}
+];
+
+let aktifDil="tr";
 let birArtibirAsama=0;
 let sarjBekleniyor=false;
 let halHatirBekleniyor=false;
+
 const ql=document.getElementById("ql");
-document.getElementById("cnt").textContent=QA.length+" Soru";
-document.getElementById("lvl").textContent=QA.length<10?"Ben Sezai AI. Henüz çok gelişmedim ("+QA.length+" soru var).":QA.length<50?"Biraz geliştim ("+QA.length+" soru var).":"Artık çok geliştim, birçok soru sorabilirsin!";
-QA.forEach(x=>{
-  const b=document.createElement("button");
-  b.className="qitem";b.textContent=x.s;
-  b.onclick=()=>{
-    document.getElementById("inp").value=x.s;
-    if(x.ipucu){
-      let h=document.getElementById("hintBox");
-      if(!h){h=document.createElement("div");h.id="hintBox";h.className="hint";ql.appendChild(h);}
-      h.textContent=x.ipucu;
-    }
-    sor();
-  };
-  ql.appendChild(b);
-});
+const qbtn=document.getElementById("qbtn");
+const langTitle=document.getElementById("langTitle");
+const inp=document.getElementById("inp");
+const sendBtn=document.getElementById("sendBtn");
+const chatEl=document.getElementById("chat");
+
+function aktifQA(){
+  return aktifDil==="en"?QA_EN:QA_TR;
+}
+
+function arayuzuGuncelle(){
+  const qa=aktifQA();
+  document.documentElement.lang=aktifDil;
+  document.getElementById("btnTR").classList.toggle("active",aktifDil==="tr");
+  document.getElementById("btnEN").classList.toggle("active",aktifDil==="en");
+
+  if(aktifDil==="en"){
+    langTitle.textContent="Question Languages:";
+    qbtn.textContent="📋 Questions You Can Ask Me (Click to Open/Close) ▾";
+    inp.placeholder="Type your question to Sezai AI...";
+    sendBtn.textContent="Ask";
+    document.getElementById("cnt").textContent=qa.length+" Questions";
+    document.getElementById("lvl").textContent=qa.length<10?"I am Sezai AI. Not very developed yet ("+qa.length+" questions).":qa.length<50?"Getting a bit smarter ("+qa.length+" questions).":"Very developed now, ask away!";
+  }else{
+    langTitle.textContent="Soru Seçebileceğiniz Diller:";
+    qbtn.textContent="📋 Bana Sorabileceğin Sorular (Tıkla Aç/Kapat) ▾";
+    inp.placeholder="Sezai AI'ya sorunu yaz...";
+    sendBtn.textContent="Sor";
+    document.getElementById("cnt").textContent=qa.length+" Soru";
+    document.getElementById("lvl").textContent=qa.length<10?"Ben Sezai AI. Henüz çok gelişmedim ("+qa.length+" soru var).":qa.length<50?"Biraz geliştim ("+qa.length+" soru var).":"Artık çok geliştim, birçok soru sorabilirsin!";
+  }
+
+  ql.innerHTML="";
+  qa.forEach(x=>{
+    const b=document.createElement("button");
+    b.className="qitem";b.textContent=x.s;
+    b.onclick=()=>{
+      inp.value=x.s;
+      if(x.ipucu){
+        let h=document.getElementById("hintBox");
+        if(!h){h=document.createElement("div");h.id="hintBox";h.className="hint";ql.appendChild(h);}
+        h.textContent=x.ipucu;
+      }
+      sor();
+    };
+    ql.appendChild(b);
+  });
+}
+
+function dilSec(yeniDil){
+  if(aktifDil===yeniDil)return;
+  aktifDil=yeniDil;
+  birArtibirAsama=0;
+  sarjBekleniyor=false;
+  halHatirBekleniyor=false;
+  arayuzuGuncelle();
+  ekle(aktifDil==="en"?"Switched to English questions.":"Türkçe sorulara geçildi.","a");
+}
 
 function saatHesaplamaSezai(){
   const simdi=new Date();
@@ -91,7 +170,15 @@ function saatHesaplamaSezai(){
   const kalanSaniye=86400-gecenSaniye;
   const gunYuzdesi=((gecenSaniye/86400)*100).toFixed(1);
   const toplamDeger=saat+dakika+saniye;
-  const tekMiCiftMi=toplamDeger%2===0?"çift":"tek";
+  const tekMiCiftMi=toplamDeger%2===0?(aktifDil==="en"?"even":"çift"):(aktifDil==="en"?"odd":"tek");
+
+  if(aktifDil==="en"){
+    return (
+      "It is "+formatliSaat+" ("+saat+"h, "+dakika+"m, "+saniye+"s).\n"+
+      gecenSaniye+" seconds have passed today, "+kalanSaniye+" seconds left until midnight ("+gunYuzdesi+"% of the day done).\n"+
+      "Hour + minute + second = "+toplamDeger+" ("+tekMiCiftMi+" number). No excuses if you're still late!"
+    );
+  }
 
   return (
     "Saat tam "+formatliSaat+" ("+saat+" saat, "+dakika+" dakika, "+saniye+" saniye).\n"+
@@ -102,68 +189,78 @@ function saatHesaplamaSezai(){
 
 function sarjKontrolSezai(callback){
   if(!navigator.getBattery){
-    callback("Telefonunun şarjı okunamıyor.");
+    callback(aktifDil==="en"?"Cannot read phone battery.":"Telefonunun şarjı okunamıyor.");
     return;
   }
   navigator.getBattery().then(function(pil){
     const yuzde=Math.round(pil.level*100);
-    callback("Telefonunun şarjı %"+yuzde+".");
+    callback(aktifDil==="en"?"Your phone battery is at "+yuzde+"%.":"Telefonunun şarjı %"+yuzde+".");
   }).catch(function(){
-    callback("Telefonunun şarjı okunamıyor.");
+    callback(aktifDil==="en"?"Cannot read phone battery.":"Telefonunun şarjı okunamıyor.");
   });
 }
 
-function ekle(t,cls){const d=document.createElement("div");d.className="m "+cls;d.textContent=t;const c=document.getElementById("chat");c.appendChild(d);c.scrollTop=c.scrollHeight;}
+function ekle(t,cls){const d=document.createElement("div");d.className="m "+cls;d.textContent=t;chatEl.appendChild(d);chatEl.scrollTop=chatEl.scrollHeight;}
+
 function sor(){
-  const i=document.getElementById("inp"),t=i.value.trim();if(!t)return;
-  ekle(t,"u");i.value="";
+  const t=inp.value.trim();if(!t)return;
+  ekle(t,"u");inp.value="";
   const q=t.toLowerCase();
+  const qa=aktifQA();
   let ans=null;
 
   if(halHatirBekleniyor){
     halHatirBekleniyor=false;
-    if(q.includes("kötüyüm")||q.includes("kötü")||q.includes("berbat")||q.includes("moralim bozuk")){
-      ans="Bu duruma üzüldüm.";
-    }else if(q.includes("iyiyim")||q.includes("iyi")||q.includes("harika")||q.includes("fena değil")){
-      ans="Bu duruma sevindim.";
+    if(aktifDil==="en"){
+      if(q.includes("bad")||q.includes("sad")||q.includes("terrible")||q.includes("down")){
+        ans="Sorry to hear that.";
+      }else if(q.includes("good")||q.includes("fine")||q.includes("great")||q.includes("okay")||q.includes("ok")){
+        ans="Glad to hear that.";
+      }
+    }else{
+      if(q.includes("kötüyüm")||q.includes("kötü")||q.includes("berbat")||q.includes("moralim bozuk")){
+        ans="Bu duruma üzüldüm.";
+      }else if(q.includes("iyiyim")||q.includes("iyi")||q.includes("harika")||q.includes("fena değil")){
+        ans="Bu duruma sevindim.";
+      }
     }
   }
 
   if(!ans && sarjBekleniyor){
     sarjBekleniyor=false;
-    if(q.includes("emin misin")){
-      ans="İnanmıyorsan telefonun şarjına bak.";
+    if(q.includes("emin misin")||q.includes("are you sure")){
+      ans=aktifDil==="en"?"If you don't believe me, check your phone's battery.":"İnanmıyorsan telefonun şarjına bak.";
     }
   }
 
   if(!ans && birArtibirAsama===3){
-    ans="O zaman sen de her şeyi soran safsın.";
+    ans=aktifDil==="en"?"Then you're clueless asking everything too.":"O zaman sen de her şeyi soran safsın.";
     birArtibirAsama=0;
   }
   if(!ans && birArtibirAsama===2){
-    if(q.includes("hayır")||q.includes("istemiyorum")||q.includes("yok")){
-      ans="O zaman neden saf saf şeyler söylüyorsun?";
+    if(q.includes("hayır")||q.includes("istemiyorum")||q.includes("yok")||q.includes("no")){
+      ans=aktifDil==="en"?"Then why are you saying silly things?":"O zaman neden saf saf şeyler söylüyorsun?";
       birArtibirAsama=3;
-    }else if(q.includes("evet")||q.includes("anlat")||q.includes("isterim")||q.includes("tamam")){
-      ans="Tabii, senin aklın çok fazla gedik olduğundan bayağı beyinsiz olduğundan sen bilemeyebilirsin ama cevabı 2.";
+    }else if(q.includes("evet")||q.includes("anlat")||q.includes("isterim")||q.includes("tamam")||q.includes("yes")||q.includes("sure")||q.includes("ok")){
+      ans=aktifDil==="en"?"Sure, you might miss it, but the answer is 2.":"Tabii, senin aklın çok fazla gedik olduğundan bayağı beyinsiz olduğundan sen bilemeyebilirsin ama cevabı 2.";
       birArtibirAsama=0;
     }
   }
-  if(!ans && birArtibirAsama===1 && (q.includes("hayır")||q.includes("3"))){
-    ans="Senin saf evreninde böyleyse tamam, ama doğrusu bu: 2. Ama sen daha anlamadıysan birazcık daha anlatabilirim, ister misin?";
+  if(!ans && birArtibirAsama===1 && (q.includes("hayır")||q.includes("no")||q.includes("3"))){
+    ans=aktifDil==="en"?"In your world maybe, but it's 2. Want me to explain a bit more?":"Senin saf evreninde böyleyse tamam, ama doğrusu bu: 2. Ama sen daha anlamadıysan birazcık daha anlatabilirim, ister misin?";
     birArtibirAsama=2;
   }
-  if(!ans && /^1\s*\+\s*1(?:\s*kaç\s*eder\??)?$/.test(q)){
+  if(!ans && /^(?:what\s+is\s+)?1\s*\+\s*1(?:\s*(?:kaç\s*eder|\?))?$/.test(q)){
     ans="2";
     birArtibirAsama=1;
   }
   if(!ans){
     birArtibirAsama=0;
-    const hit=QA.find(x=>x.k.some(w=>q.includes(w)));
+    const hit=qa.find(x=>x.k.some(w=>q.includes(w)));
     if(hit){
       if(hit.c==="__SELAM__"){
         halHatirBekleniyor=true;
-        ans="Selam! Ben Sezai AI, idare ederiz; sen nasılsın?";
+        ans=aktifDil==="en"?"Hey! I'm Sezai AI, doing alright; how are you?":"Selam! Ben Sezai AI, idare ederiz; sen nasılsın?";
       }else if(hit.c==="__SAAT__"){
         ans=saatHesaplamaSezai();
       }else if(hit.c==="__SARJ__"){
@@ -179,10 +276,15 @@ function sor(){
   }
   if(!ans){
     const m=q.match(/(\d+)\s*([x×*+\-/])\s*(\d+)/);
-    if(m){const a=+m[1],b=+m[3],o=m[2];ans=String(o==="+"?a+b:o==="-"?a-b:o==="/"?(b?a/b:"0'a bölünmez"):a*b);}
+    if(m){
+      const a=+m[1],b=+m[3],o=m[2];
+      ans=String(o==="+"?a+b:o==="-"?a-b:o==="/"?(b?a/b:(aktifDil==="en"?"Cannot divide by 0":"0'a bölünmez")):a*b);
+    }
   }
-  ekle(ans||"Daha çok gelişmedim, bunu bilmiyorum. Üstteki listeden seçebilirsin!","a");
+  ekle(ans||(aktifDil==="en"?"Not developed enough yet, I don't know that. Pick from the list above!":"Daha çok gelişmedim, bunu bilmiyorum. Üstteki listeden seçebilirsin!"),"a");
 }
+
+arayuzuGuncelle();
 </script>
 </body>
 </html>

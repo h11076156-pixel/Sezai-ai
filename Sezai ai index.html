@@ -60,6 +60,7 @@ const QA=[
   {k:["şarjı kaç","şarjım kaç","şarj kaç","pil kaç","batarya kaç"],s:"Benim telefonumun şarjı kaç?",c:"__SARJ__"}
 ];
 let birArtibirAsama=0;
+let sarjBekleniyor=false;
 const ql=document.getElementById("ql");
 document.getElementById("cnt").textContent=QA.length+" Soru";
 document.getElementById("lvl").textContent=QA.length<10?"Ben Sezai AI. Henüz çok gelişmedim ("+QA.length+" soru var).":QA.length<50?"Biraz geliştim ("+QA.length+" soru var).":"Artık çok geliştim, birçok soru sorabilirsin!";
@@ -99,23 +100,14 @@ function saatHesaplamaSezai(){
 
 function sarjKontrolSezai(callback){
   if(!navigator.getBattery){
-    callback("Şarj bilgisine buradan ulaşamadım. Tarayıcı ya da WebView pil bilgisini gizliyor, kendi gözünle bakıver bir zahmet.");
+    callback("Telefonunun şarjı okunamıyor.");
     return;
   }
   navigator.getBattery().then(function(pil){
     const yuzde=Math.round(pil.level*100);
-    const durum=pil.charging?"Şu an şarja takılı, doluyor.":"Şu an şarja takılı değil.";
-    let yorum="";
-    if(yuzde<=15 && !pil.charging){
-      yorum=" Şarj kritik seviyede, kapanırsa beni suçlama!";
-    }else if(yuzde===100){
-      yorum=" Tam %100 dolu, fişi çekmeyi unutma bari.";
-    }else{
-      yorum=" İdare eder, daha idare eder.";
-    }
-    callback("Telefonunun şarjı %"+yuzde+". "+durum+yorum);
+    callback("Telefonunun şarjı %"+yuzde+".");
   }).catch(function(){
-    callback("Şarjı okuyamadım kanka. Cihaz pil bilgisini paylaşmaya izin vermedi.");
+    callback("Telefonunun şarjı okunamıyor.");
   });
 }
 
@@ -125,7 +117,15 @@ function sor(){
   ekle(t,"u");i.value="";
   const q=t.toLowerCase();
   let ans=null;
-  if(birArtibirAsama===3){
+
+  if(sarjBekleniyor){
+    sarjBekleniyor=false;
+    if(q.includes("emin misin")){
+      ans="İnanmıyorsan telefonun şarjına bak.";
+    }
+  }
+
+  if(!ans && birArtibirAsama===3){
     ans="O zaman sen de her şeyi soran safsın.";
     birArtibirAsama=0;
   }
@@ -153,6 +153,7 @@ function sor(){
       if(hit.c==="__SAAT__"){
         ans=saatHesaplamaSezai();
       }else if(hit.c==="__SARJ__"){
+        sarjBekleniyor=true;
         sarjKontrolSezai(function(mesaj){
           ekle(mesaj,"a");
         });

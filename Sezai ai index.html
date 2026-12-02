@@ -344,6 +344,38 @@ function ekle(t,cls,oku=true){
   chatEl.scrollTop=chatEl.scrollHeight;
 }
 
+function birArtibirDiyalog(q){
+  if(birArtibirAsama===3){
+    birArtibirAsama=0;
+    return aktifDil==="en"?"Then you're clueless asking everything too.":"O zaman sen de her şeyi soran safsın.";
+  }
+  if(birArtibirAsama===2){
+    if(q.includes("hayır")||q.includes("istemiyorum")||q.includes("yok")||q.includes("no")){
+      birArtibirAsama=3;
+      return aktifDil==="en"?"Then why are you saying silly things?":"O zaman neden saf saf şeyler söylüyorsun?";
+    }
+    if(q.includes("evet")||q.includes("anlat")||q.includes("isterim")||q.includes("tamam")||q.includes("yes")||q.includes("sure")||q.includes("ok")){
+      birArtibirAsama=0;
+      return aktifDil==="en"?"Sure, you might miss it, but the answer is 2.":"Tabii, senin aklın çok fazla gedik olduğundan bayağı beyinsiz olduğundan sen bilemeyebilirsin ama cevabı 2.";
+    }
+    birArtibirAsama=0;
+    return aktifDil==="en"?"Sure, you might miss it, but the answer is 2.":"Tabii, senin aklın çok fazla gedik olduğundan bayağı beyinsiz olduğundan sen bilemeyebilirsin ama cevabı 2.";
+  }
+  if(birArtibirAsama===1){
+    if(q.includes("hayır")||q.includes("no")||q.includes("3")){
+      birArtibirAsama=2;
+      return aktifDil==="en"?"In your world maybe, but it's 2. Want me to explain a bit more?":"Senin saf evreninde böyleyse tamam, ama doğrusu bu: 2. Ama sen daha anlamadıysan birazcık daha anlatabilirim, ister misin?";
+    }
+    birArtibirAsama=2;
+    return aktifDil==="en"?"In your world maybe, but it's 2. Want me to explain a bit more?":"Senin saf evreninde böyleyse tamam, ama doğrusu bu: 2. Ama sen daha anlamadıysan birazcık daha anlatabilirim, ister misin?";
+  }
+  if(/^(?:what\s+is\s+)?1\s*\+\s*1(?:\s*(?:kaç\s*eder|\?))?$/.test(q)){
+    birArtibirAsama=1;
+    return "2";
+  }
+  return null;
+}
+
 function sor(){
   const t=inp.value.trim();if(!t)return;
   ekle(t,"u",false);inp.value="";
@@ -375,23 +407,8 @@ function sor(){
     }
   }
 
-  if(!ans && birArtibirAsama===3){
-    ans=aktifDil==="en"?"Then you're clueless asking everything too.":"O zaman sen de her şeyi soran safsın.";
-    birArtibirAsama=0;
-  }else if(!ans && birArtibirAsama===2){
-    if(q.includes("hayır")||q.includes("istemiyorum")||q.includes("yok")||q.includes("no")){
-      ans=aktifDil==="en"?"Then why are you saying silly things?":"O zaman neden saf saf şeyler söylüyorsun?";
-      birArtibirAsama=3;
-    }else{
-      ans=aktifDil==="en"?"Sure, you might miss it, but the answer is 2.":"Tabii, senin aklın çok fazla gedik olduğundan bayağı beyinsiz olduğundan sen bilemeyebilirsin ama cevabı 2.";
-      birArtibirAsama=0;
-    }
-  }else if(!ans && birArtibirAsama===1){
-    ans=aktifDil==="en"?"In your world maybe, but it's 2. Want me to explain a bit more?":"Senin saf evreninde böyleyse tamam, ama doğrusu bu: 2. Ama sen daha anlamadıysan birazcık daha anlatabilirim, ister misin?";
-    birArtibirAsama=2;
-  }else if(!ans && /^(?:what\s+is\s+)?1\s*\+\s*1(?:\s*(?:kaç\s*eder|\?))?$/.test(q)){
-    ans="2";
-    birArtibirAsama=1;
+  if(!ans){
+    ans=birArtibirDiyalog(q);
   }
 
   if(!ans){
@@ -414,6 +431,7 @@ function sor(){
       }
     }
   }
+
   if(!ans){
     const m=q.match(/(\d+)\s*([x×*+\-/])\s*(\d+)/);
     if(m){
@@ -421,6 +439,7 @@ function sor(){
       ans=String(o==="+"?a+b:o==="-"?a-b:o==="/"?(b?a/b:(aktifDil==="en"?"Cannot divide by 0":"0'a bölünmez")):a*b);
     }
   }
+
   ekle(ans||(aktifDil==="en"?"Not developed enough yet, I don't know that. Pick from the list above!":"Daha çok gelişmedim, bunu bilmiyorum. Üstteki listeden seçebilirsin!"),"a",true);
 }
 

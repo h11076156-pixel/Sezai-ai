@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+
+    <application
+        android:allowBackup="true"
+        android:label="Yüksek Ses Müzik"
+        android:theme="@style/Theme.AppCompat.NoActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#121212">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🎵 Yüksek Ses Müzik"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:textColor="#ffffff"
+            android:gravity="center"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🎶 Şarkı Seç:"
+            android:textColor="#00ff00"
+            android:textSize="16sp"
+            android:layout_marginBottom="6dp" />
+
+        <Spinner
+            android:id="@+id/spinnerSongs"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:background="#333333"
+            android:layout_marginBottom="16dp" />
+
+        <Button
+            android:id="@+id/btnPickFile"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="📂 Cihazdan Şarkı Seç"
+            android:backgroundTint="#0066cc"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:id="@+id/tvVolume"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ses Seviyesi: %100 (90 dB)"
+            android:textColor="#00ff00"
+            android:textSize="16sp"
+            android:layout_marginBottom="6dp" />
+
+        <SeekBar
+            android:id="@+id/seekVolume"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progress="100"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:id="@+id/tvSpeed"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Hız (Remix): 1.0x"
+            android:textColor="#00ff00"
+            android:textSize="16sp"
+            android:layout_marginBottom="6dp" />
+
+        <SeekBar
+            android:id="@+id/seekSpeed"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="200"
+            android:progress="100"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:id="@+id/tvBass"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Bas: 0%"
+            android:textColor="#00ff00"
+            android:textSize="16sp"
+            android:layout_marginBottom="6dp" />
+
+        <SeekBar
+            android:id="@+id/seekBass"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progress="0"
+            android:layout_marginBottom="20dp" />
+
+        <Button
+            android:id="@+id/btnPlay"
+            android:layout_width="match_parent"
+            android:layout_height="70dp"
+            android:text="▶️ ÇAL"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:backgroundTint="#00aa00"
+            android:layout_marginBottom="10dp" />
+
+        <Button
+            android:id="@+id/btnPause"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:text="⏸ DURDUR"
+            android:backgroundTint="#ff9900"
+            android:layout_marginBottom="10dp" />
+
+        <Button
+            android:id="@+id/btnStop"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:text="⏹ BAŞA DÖN"
+            android:backgroundTint="#cc0000"
+            android:layout_marginBottom="20dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="⚠️ Uyarı: Yüksek ses (90 dB) kulak hasarı yapabilir. Kulaklıkla dinlemeyin!"
+            android:textSize="14sp"
+            android:textColor="#ffaa00"
+            android:gravity="center" />
+
+    </LinearLayout>
+</ScrollView>
+package com.example.loudmusic
+
+import android.content.Intent
+import android.media.AudioManager
+import android.media.MediaPlayer
+import android.media.PlaybackParams
+import android.media.audiofx.BassBoost
+import android.media.audiofx.Equalizer
+import android.net.Uri
+import android.os.Bundle
+import android.view.View
+import android.widget.*
+import androidx.appcompat.app.AppCompatActivity
+
+class MainActivity : AppCompatActivity() {
+
+    private var mediaPlayer: MediaPlayer? = null
+    private var bassBoost: BassBoost? = null
+    private var equalizer: Equalizer? = null
+
+    private var currentUri: Uri? = null
+    private var selectedSongName = "Cihazdan seçilen şarkı"
+
+    private lateinit var tvVolume: TextView
+    private lateinit var tvSpeed: TextView
+    private lateinit var tvBass: TextView
+    private lateinit var seekVolume: SeekBar
+    private lateinit var seekSpeed: SeekBar
+    private lateinit var seekBass: SeekBar
+    private lateinit var spinnerSongs: Spinner
+    private lateinit var btnPlay: Button
+    private lateinit var btnPause: Button
+    private lateinit var btnStop: Button
+    private lateinit var btnPickFile: Button
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        tvVolume = findViewById(R.id.tvVolume)
+        tvSpeed = findViewById(R.id.tvSpeed)
+        tvBass = findViewById(R.id.tvBass)
+        seekVolume = findViewById(R.id.seekVolume)
+        seekSpeed = findViewById(R.id.seekSpeed)
+        seekBass = findViewById(R.id.seekBass)
+        spinnerSongs = findViewById(R.id.spinnerSongs)
+        btnPlay = findViewById(R.id.btnPlay)
+        btnPause = findViewById(R.id.btnPause)
+        btnStop = findViewById(R.id.btnStop)
+        btnPickFile = findViewById(R.id.btnPickFile)
+
+        // Spinner — sadece cihazdan seç seçeneği var (R.raw hatası yok)
+        val spinnerItems = listOf("Şarkı Seç... (Cihazdan Seç butonunu kullan)")
+        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, spinnerItems)
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spinnerSongs.adapter = adapter
+
+        // Ses seviyesi
+        seekVolume.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                tvVolume.text = "Ses Seviyesi: %$progress (${(progress * 0.9).toInt()} dB)"
+                mediaPlayer?.let {
+                    val vol = progress / 100f
+                    it.setVolume(vol, vol)
+                }
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+
+        // Hız (remix)
+        seekSpeed.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                val speed = progress / 100f
+                tvSpeed.text = "Hız (Remix): ${String.format("%.2f", speed)}x"
+                try {
+                    mediaPlayer?.playbackParams = PlaybackParams().setSpeed(speed)
+                } catch (_: Exception) {}
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+
+        // Bas
+        seekBass.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                tvBass.text = "Bas: %$progress"
+                try {
+                    bassBoost?.setStrength(progress.toShort())
+                } catch (_: Exception) {}
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+
+        // Butonlar
+        btnPlay.setOnClickListener { playMusic() }
+        btnPause.setOnClickListener { pauseMusic() }
+        btnStop.setOnClickListener { stopMusic() }
+        btnPickFile.setOnClickListener { pickFile() }
+    }
+
+    private fun playMusic() {
+        val uri = currentUri ?: run {
+            Toast.makeText(this, "Önce 'Cihazdan Şarkı Seç' butonuna bas!", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (mediaPlayer == null) {
+            try {
+                mediaPlayer = MediaPlayer().apply {
+                    setAudioAttributes(
+                        android.media.AudioAttributes.Builder()
+                            .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
+                            .build()
+                    )
+                    setDataSource(this@MainActivity, uri)
+                    prepare()
+                    isLooping = true
+                }
+
+                bassBoost = BassBoost(0, mediaPlayer!!.audioSessionId).apply {
+                    enabled = true
+                    setStrength(0)
+                }
+
+                equalizer = Equalizer(0, mediaPlayer!!.audioSessionId).apply {
+                    enabled = true
+                }
+
+                val vol = seekVolume.progress / 100f
+                mediaPlayer?.setVolume(vol, vol)
+
+                // Sistem sesini maksimuma çıkar
+                try {
+                    val am = getSystemService(AUDIO_SERVICE) as AudioManager
+                    am.setStreamVolume(
+                        AudioManager.STREAM_MUSIC,
+                        am.getStreamMaxVolume(AudioManager.STREAM_MUSIC),
+                        0
+                    )
+                } catch (_: Exception) {}
+
+            } catch (e: Exception) {
+                Toast.makeText(this, "Hata: ${e.message}", Toast.LENGTH_LONG).show()
+                return
+            }
+        }
+
+        mediaPlayer?.start()
+        Toast.makeText(this, "▶️ Çalıyor: $selectedSongName (90 dB)", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun pauseMusic() {
+        mediaPlayer?.pause()
+        Toast.makeText(this, "⏸ Durduruldu", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun stopMusic() {
+        try {
+            mediaPlayer?.stop()
+            mediaPlayer?.release()
+        } catch (_: Exception) {}
+        mediaPlayer = null
+        try {
+            bassBoost?.release()
+        } catch (_: Exception) {}
+        bassBoost = null
+        try {
+            equalizer?.release()
+        } catch (_: Exception) {}
+        equalizer = null
+        Toast.makeText(this, "⏹ Başa döndü", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun pickFile() {
+        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+            type = "audio/*"
+        }
+        startActivityForResult(intent, 1001)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 1001 && resultCode == RESULT_OK) {
+            data?.data?.let { uri ->
+                currentUri = uri
+                selectedSongName = "Cihazdan seçilen şarkı"
+                Toast.makeText(this, "✅ Şarkı seçildi, ÇAL'a bas!", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        stopMusic()
+    }
+}

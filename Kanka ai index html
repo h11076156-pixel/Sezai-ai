@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kanka Bot</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f0f2f5;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: #0084ff;
+    color: white;
+    padding: 16px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  #chat {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .msg {
+    max-width: 75%;
+    padding: 10px 14px;
+    border-radius: 18px;
+    font-size: 15px;
+    line-height: 1.4;
+    word-wrap: break-word;
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .user {
+    background: #0084ff;
+    color: white;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+  }
+  .bot {
+    background: #e4e6eb;
+    color: black;
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+  }
+  #inputArea {
+    display: flex;
+    padding: 8px;
+    background: #fff;
+    border-top: 1px solid #ddd;
+    gap: 8px;
+  }
+  #input {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 24px;
+    font-size: 15px;
+    outline: none;
+  }
+  #input:focus { border-color: #0084ff; }
+  #send {
+    background: #0084ff;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 24px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  #send:active { transform: scale(0.95); }
+</style>
+</head>
+<body>
+
+<header>🤖 Kanka Bot</header>
+<div id="chat"></div>
+<div id="inputArea">
+  <input id="input" type="text" placeholder="Mesaj yaz..." autocomplete="off">
+  <button id="send">Gönder</button>
+</div>
+
+<script>
+// ============ SORULAR ============
+const sorularBolum1 = [ /* 1. bölümdeki 200 soru buraya */ ];
+const sorularBolum2 = [ /* 2. bölümdeki 200 soru buraya */ ];
+const sorularBolum3 = [ /* 3. bölümdeki 200 soru buraya */ ];
+const sorularBolum4 = [ /* 4. bölümdeki 200 soru buraya */ ];
+const sorularBolum5 = [ /* 5. bölümdeki 200 soru buraya */ ];
+
+const tumSorular = [...sorularBolum1, ...sorularBolum2, ...sorularBolum3, ...sorularBolum4, ...sorularBolum5];
+
+// ============ CEVAP BULMA ============
+function cevapBul(mesaj) {
+  const m = mesaj.toLowerCase().trim();
+  
+  // Tam eşleşme
+  for (const item of tumSorular) {
+    if (item.s.toLowerCase() === m) return item.c;
+  }
+  
+  // İçinde geçiyor mu?
+  for (const item of tumSorular) {
+    if (m.includes(item.s.toLowerCase()) || item.s.toLowerCase().includes(m)) {
+      return item.c;
+    }
+  }
+  
+  // Kelime bazlı eşleşme
+  const kelimeler = m.split(/\s+/);
+  for (const kelime of kelimeler) {
+    if (kelime.length < 3) continue;
+    for (const item of tumSorular) {
+      if (item.s.toLowerCase().includes(kelime)) return item.c;
+    }
+  }
+  
+  // Bulunamadı
+  const bilinmeyen = [
+    "Bunu bilmiyorum kanka, başka bir şey sor!",
+    "Hmm, bunu anlamadım. Farklı kelimelerle sorar mısın?",
+    "Kanka bu konuda bilgim yok, başka sor!",
+    "Bunu öğrenmemişim, başka bir şey sor!"
+  ];
+  return bilinmeyen[Math.floor(Math.random() * bilinmeyen.length)];
+}
+
+// ============ SOHBET ============
+const chat = document.getElementById('chat');
+const input = document.getElementById('input');
+const send = document.getElementById('send');
+
+function mesajEkle(text, tip) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + tip;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function gonder() {
+  const text = input.value.trim();
+  if (!text) return;
+  mesajEkle(text, 'user');
+  input.value = '';
+  
+  setTimeout(() => {
+    const cevap = cevapBul(text);
+    mesajEkle(cevap, 'bot');
+  }, 300);
+}
+
+send.addEventListener('click', gonder);
+input.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') gonder();
+});
+
+// Hoş geldin
+mesajEkle("Selam kanka! Ben Kanka Bot. Bana bir şey sor, cevap vereyim. 😊", 'bot');
+</script>
+
+</body>
+</html>  
+{ s: "nezle", c: "Geçmiş olsun, şifa dilerim." },
+  { s: "soğuk algınlığı", c: "Geçmiş olsun, şifa dilerim." },
+  { s: "alerji", c: "Geçmiş olsun, şifa dilerim." },
+  { s: "astım", c: "Geçmiş olsun, şifa dilerim." }
+  { s: "diyabet", c: "Geçmiş olsun,şifa dilerim." },
+  { s: "tansiyon", c: "Geçmiş olsun, şifa dilerim." },
+  { s: "kalp", c: "Geçmiş olsun, şifa dilerim." },
+  { s: "kanser", c: "Geçmiş olsun, şifa dilerim." },
+  { s: "ameliyat oldum", c: "Geçmiş olsun, şifa dilerim." },
+
+  { s: "ilaç", c: "Doktorunun dediğini yap, ihmal etme." },
+  { s: "hastane", c: "Geçmiş olsun, şifa dilerim." },
+  { s: "doktor randevu", c: "Randevunu al, ihmal etme." },
+  { s: "aşı", c: "Aşı önemli, yaptır." },
+  { s: "check up", c: "Düzenli kontrol yaptır." },
+  { s: "spor yapmıyorum", c: "Başla kanka, sağlığın için önemli." },
+  { s: "sigara", c: "Bırak kanka, sağlığın için önemli." },
+  { s: "alkol", c: "Azalt kanka, sağlığın için önemli." },
+  { s: "uyku", c: "Düzenli uyu, sağlığın için önemli." },
+  { s: "beslenme", c: "Sağlıklı beslen, sağlığın için önemli." },
+  { s: "su içmiyorum", c: "Su iç kanka, hayat kaynağı!" },
+  { s: "abur cubur", c: "Azalt kanka, sağlığın için önemli." },
+  { s: "fast food", c: "Azalt kanka, sağlığın için önemli." },
+  { s: "ev yemeği", c: "En güzeli, afiyet olsun!" },
+  { s: "dışarıda yemek", c: "Afiyet olsun, dikkatli seç!" },
+  { s: "paket servis", c: "Afiyet olsun, kapıda bekle!" },
+  { s: "yemek yapmak", c: "Harika, afiyet olsun!" },
+  { s: "tarif", c: "Hangi yemek? Söyle, anlatayım." },
+  { s: "tatlı tarifi", c: "Baklava, sütlaç, kek... Hangisi?" },
+  { s: "pasta tarifi", c: "Yaş pasta, cheesecake, browni... Hangisi?" },
+  { s: "börek tarifi", c: "Su böreği, sigara böreği, gül böreği... Hangisi?" },
+  { s: "çorba tarifi", c: "Mercimek, ezogelin, tarhana... Hangisi?" },
+  { s: "kahvaltı tarifi", c: "Menemen, omlet, sahanda yumurta... Hangisi?" },
+  { s: "içecek tarifi", c: "Limonata, ayran, smoothie... Hangisi?" },
+  { s: "salata tarifi", c: "Çoban salata, gavurdağı, rus salatası... Hangisi?" },
+  { s: "tatlı krizi", c: "Meyve ye, sağlıklı tatlı!" },
+  { s: "çikolata", c: "Az ye kanka, mutluluk verir ama kalori :)" },
+  { s: "dondurma", c: "Afiyet olsun, serinle!" },
+  { s: "karpuz", c: "Yazın en güzeli, afiyet olsun!" },
+  { s: "kavun", c: "Yazın en güzeli, afiyet olsun!" },
+  { s: "üzüm", c: "Afiyet olsun, sağlıklı!" },
+  { s: "elma", c: "Afiyet olsun, sağlıklı!" },
+  { s: "muz", c: "Afiyet olsun, enerji verir!" },
+  { s: "portakal", c: "Afiyet olsun, C vitamini!" },
+  { s: "limon", c: "Afiyet olsun, C vitamini!" },
+  { s: "çilek", c: "Afiyet olsun, sağlıklı!" },
+  { s: "kiraz", c: "Afiyet olsun, sağlıklı!" },
+  { s: "vişne", c: "Afiyet olsun, sağlıklı!" },
+  { s: "şeftali", c: "Afiyet olsun, sağlıklı!" },
+  { s: "kayısı", c: "Afiyet olsun, sağlıklı!" },
+  { s: "erik", c: "Afiyet olsun, sağlıklı!" },
+  { s: "nar", c: "Afiyet olsun, sağlıklı!" }
+];
+const sorularBolum3 = [
+  { s: "kedi", c: "Kediler tatlı ama bağımsız, sev!" },
+  { s: "köpek", c: "Köpekler sadık dost, sev!" },
+  { s: "kuş", c: "Kuşlar güzel, cıvıldıyorlar!" },
+  { s: "balık", c: "Balıklar güzel, akvaryum iyi fikir!" },
+  { s: "at", c: "Atlar asil hayvanlar, sev!" },
+  { s: "aslan", c: "Aslanlar ormanın kralı!" },
+  { s: "kaplan", c: "Kaplanlar güçlü, saygı duy!" },
+  { s: "fil", c: "Filler büyük ve akıllı!" },
+  { s: "zürafa", c: "Zürafalar uzun boylu, sev!" },
+  { s: "maymun", c: "Maymunlar eğlenceli, sev!" },
+  { s: "ayı", c: "Ayılar güçlü, dikkatli ol!" },
+  { s: "kurt", c: "Kurtlar sürü halinde yaşar!" },
+  { s: "tilki", c: "Tilkiler kurnaz, sev!" },
+  { s: "tavşan", c: "Tavşanlar tatlı, sev!" },
+  { s: "kaplumbağa", c: "Kaplumbağalar yavaş ama emin!" },
+  { s: "yılan", c: "Yılanlar tehlikeli, dikkatli ol!" },
+  { s: "akrep", c: "Akrepler tehlikeli, dikkatli ol!" },
+  { s: "örümcek", c: "Örümcekler ağ yapar, dikkatli ol!" },
+  { s: "arı", c: "Arılar bal yapar, dikkatli ol!" },
+  { s: "kelebek", c: "Kelebekler güzel, sev!" },
+  { s: "karınca", c: "Karıncalar çalışkan, sev!" },
+  { s: "uğur böceği", c: "Uğur böcekleri şans getirir!" },
+  { s: "ağaç", c: "Ağaçlar hayat kaynağı, koru!" },
+  { s: "çiçek", c: "Çiçekler güzel, sev!" },
+  { s: "gül", c: "Güller güzel, sev!" },
+  { s: "lale", c: "Laleler güzel, sev!" },
+  { s: "papatya", c: "Papatyalar masum, sev!" },
+  { s: "menekşe", c: "Menekşeler güzel, sev!" },
+  { s: "deniz", c: "Denizler güzel, koru!" },
+  { s: "dağ", c: "Dağlar heybetli, sev!" },
+  { s: "orman", c: "Ormanlar hayat kaynağı, koru!" },
+  { s: "nehir", c: "Nehirler hayat kaynağı, koru!" },
+  { s: "göl", c: "Göller güzel, koru!" },
+  { s: "yağmur", c: "Yağmur bereket, sev!" },
+  { s: "kar", c: "Kar güzel, dikkatli ol!" },
+  { s: "güneş", c: "Güneş hayat kaynağı, sev!" },
+  { s: "ay", c: "Ay güzel, sev!" },
+  { s: "yıldız", c: "Yıldızlar güzel, sev!" },
+  { s: "gökkuşağı", c: "Gökkuşağı güzel, sev!" },
+  { s: "bulut", c: "Bulutlar güzel, sev!" },
+  { s: "rüzgar", c: "Rüzgar serin, sev!" },
+  { s: "fırtına", c: "Fırtına tehlikeli, dikkatli ol!" },
+  { s: "deprem", c: "Deprem tehlikeli, dikkatli ol!" },
+  { s: "sel", c: "Sel tehlikeli, dikkatli ol!" },
+  { s: "yangın", c: "Yangın tehlikeli, dikkatli ol!" },
+  { s: "bilim", c: "Bilim önemli, öğren!" },
+  { s: "fizik", c: "Fizik önemli, öğren!" },
+  { s: "kimya", c: "Kimya önemli, öğren!" },
+  { s: "biyoloji", c: "Biyoloji önemli, öğren!" },
+  { s: "matematik", c: "Matematik önemli, öğren!" },
+  { s: "astronomi", c: "Astronomi önemli, öğren!" },
+  { s: "uzay", c: "Uzay sonsuz, keşfet!" },
+  { s: "gezegen", c: "Gezegenler güzel, öğren!" },
+  { s: "dünya", c: "Dünya güzel, koru!" },
+  { s: "mars", c: "Mars kızıl gezegen, öğren!" },
+  { s: "jüpiter", c: "Jüpiter en büyük gezegen, öğren!" },
+  { s: "satürn", c: "Satürn halkalı, öğren!" },
+  { s: "venüs", c: "Venüs sıcak, öğren!" },
+  { s: "merkür", c: "Merkür küçük, öğren!" },
+  { s: "uranüs", c: "Uranüs soğuk, öğren!" },
+  { s: "neptün", c: "Neptün uzak, öğren!" },
+  { s: "güneş sistemi", c: "Güneş sistemi güzel, öğren!" },
+  { s: "samanyolu", c: "Samanyolu galaksi, öğren!" },
+  { s: "kara delik", c: "Kara delik gizemli, öğren!" },
+  { s: "kırmızı", c: "Kırmızı canlı renk, sev!" },
+  { s: "mavi", c: "Mavi sakin renk, sev!" },
+  { s: "yeşil", c: "Yeşil doğa rengi, sev!" },
+  { s: "sarı", c: "Sarı neşe rengi, sev!" },
+  { s: "turuncu", c: "Turuncu enerjik renk, sev!" },
+  { s: "mor", c: "Mor asil renk, sev!" },
+  { s: "pembe", c: "Pembe tatlı renk, sev!" },
+  { s: "siyah", c: "Siyah şık renk, sev!" },
+  { s: "beyaz", c: "Beyaz temiz renk, sev!" },
+  { s: "gri", c: "Gri nötr renk, sev!" },
+  { s: "kahverengi", c: "Kahverengi toprak rengi, sev!" },
+  { s: "bir", c: "Bir sayısı başlangıç!" },
+  { s: "iki", c: "İki sayısı çiftlik!" },
+  { s: "üç", c: "Üç sayısı güzel!" },
+  { s: "dört", c: "Dört sayısı güzel!" },
+  { s: "beş", c: "Beş sayısı güzel!" },
+  { s: "altı", c: "Altı sayısı güzel!" },
+  { s: "yedi", c: "Yedi sayısı güzel!" },
+  { s: "sekiz", c: "Sekiz sayısı güzel!" },
+  { s: "dokuz", c: "Dokuz sayısı güzel!" },
+  { s: "on", c: "On sayısı güzel!" },
+  { s: "yüz", c: "Yüz sayısı büyük!" },
+  { s: "bin", c: "Bin sayısı büyük!" },
+  { s: "milyon", c: "Milyon sayısı çok büyük!" },
+  { s: "milyar", c: "Milyar sayısı çok büyük!" },
+  { s: "türkiye", c: "Türkiye güzel ülke, sev!" },
+  { s: "istanbul", c: "İstanbul güzel şehir, sev!" },
+  { s: "ankara", c: "Ankara başkent, sev!" },
+  { s: "izmir", c: "İzmir güzel şehir, sev!" },
+  { s: "bursa", c: "Bursa güzel şehir, sev!" },
+  { s: "antalya", c: "Antalya güzel şehir, sev!" },
+  { s: "trabzon", c: "Trabzon güzel şehir, sev!" },
+  { s: "konya", c: "Konya güzel şehir, sev!" },
+  { s: "gaziantep", c: "Gaziantep güzel şehir, sev!" },
+  { s: "şanlıurfa", c: "Şanlıurfa güzel şehir, sev!" },
+  { s: "diyarbakır", c: "Diyarbakır güzel şehir, sev!" },
+  { s: "adana", c: "Adana güzel şehir, sev!" },
+  { s: "mersin", c: "Mersin güzel şehir, sev!" },
+  { s: "kayseri", c: "Kayseri güzel şehir, sev!" },
+  { s: "eskişehir", c: "Eskişehir güzel şehir, sev!" },
+  { s: "samsun", c: "Samsun güzel şehir, sev!" },
+  { s: "van", c: "Van güzel şehir, sev!" },
+  { s: "erzurum", c: "Erzurum soğuk şehir, sev!" },
+  { s: "rize", c: "Rize yeşil şehir, sev!" },
+  { s: "muğla", c: "Muğla güzel şehir, sev!" },
+  { s: "türkçe", c: "Türkçe güzel dil, sev!" },
+  { s: "ingilizce", c: "İngilizce önemli, öğren!" },
+  { s: "almanca", c: "Almanca önemli, öğren!" },
+  { s: "fransızca", c: "Fransızca güzel, öğren!" },
+  { s: "arapça", c: "Arapça önemli, öğren!" },
+  { s: "farsça", c: "Farsça güzel, öğren!" },
+  { s: "rusça", c: "Rusça önemli, öğren!" },
+  { s: "çince", c: "Çince zor ama önemli!" },
+  { s: "japonca", c: "Japonca güzel, öğren!" },
+  { s: "ispanyolca", c: "İspanyolca güzel, öğren!" },
+  { s: "italyanca", c: "İtalyanca güzel, öğren!" },
+  { s: "kitap", c: "Kitap okumak güzel, oku!" },
+  { s: "şiir", c: "Şiir güzel, oku!" },
+  { s: "roman", c: "Roman güzel, oku!" },
+  { s: "hikaye", c: "Hikaye güzel, oku!" },
+  { s: "masal", c: "Masal güzel, oku!" },
+  { s: "efsane", c: "Efsane güzel, oku!" },
+  { s: "destan", c: "Destan güzel, oku!" },
+  { s: "tarih", c: "Tarih önemli, öğren!" },
+  { s: "coğrafya", c: "Coğrafya önemli, öğren!" },
+  { s: "felsefe", c: "Felsefe önemli, öğren!" },
+  { s: "psikoloji", c: "Psikoloji önemli, öğren!" },
+  { s: "sosyoloji", c: "Sosyoloji önemli, öğren!" },
+  { s: "ekonomi", c: "Ekonomi önemli, öğren!" },
+  { s: "hukuk", c: "Hukuk önemli, öğren!" },
+  { s: "tıp", c: "Tıp önemli, öğren!" },
+  { s: "mühendislik", c: "Mühendislik önemli, öğren!" },
+  { s: "mimarlık", c: "Mimarlık önemli, öğren!" },
+  { s: "sanat", c: "Sanat güzel, sev!" },
+  { s: "müzik", c: "Müzik güzel, dinle!" },
+  { s: "resim", c: "Resim güzel, yap!" },
+  { s: "heykel", c: "Heykel güzel, yap!" },
+  { s: "tiyatro", c: "Tiyatro güzel, izle!" },
+  { s: "sinema", c: "Sinema güzel, izle!" },
+  { s: "dans", c: "Dans güzel, yap!" },
+  { s: "bale", c: "Bale güzel, izle!" },
+  { s: "opera", c: "Opera güzel, izle!" },
+  { s: "konser", c: "Konser güzel, git!" },
+  { s: "festival", c: "Festival güzel, git!" },
+  { s: "sergi", c: "Sergi güzel, git!" },
+  { s: "müze", c: "Müze güzel, git!" },
+  { s: "kütüphane", c: "Kütüphane güzel, git!" },
+  { s: "park", c: "Park güzel, git!" },
+  { s: "bahçe", c: "Bahçe güzel, git!" },
+  { s: "piknik", c: "Piknik güzel, git!" },
+  { s: "kamp", c: "Kamp güzel, git!" },
+  { s: "yürüyüş", c: "Yürüyüş güzel, yap!" },
+  { s: "koşu", c: "Koşu güzel, yap!" },
+  { s: "bisiklet", c: "Bisiklet güzel, sür!" },
+  { s: "yüzme", c: "Yüzme güzel, yap!" },
+  { s: "futbol", c: "Futbol güzel, oyna!" },
+  { s: "basketbol", c: "Basketbol güzel, oyna!" },
+  { s: "voleybol", c: "Voleybol güzel, oyna!" },
+  { s: "tenis", c: "Tenis güzel, oyna!" },
+  { s: "yoga", c: "Yoga güzel, yap!" },
+  { s: "meditasyon", c: "Meditasyon güzel, yap!" },
+  { s: "nefes", c: "Derin nefes al, rahatla!" },
+  { s: "uyku", c: "Düzenli uyu, dinlen!" },
+  { s: "su", c: "Bol su iç, sağlıklı ol!" },
+  { s: "yemek", c: "Sağlıklı ye, mutlu ol!" },
+  { s: "meyve", c: "Meyve ye, sağlıklı ol!" },
+  { s: "sebze", c: "Sebze ye, sağlıklı ol!" },
+  { s: "balık", c: "Balık ye, sağlıklı ol!" },
+  { s: "et", c: "Et ye, protein al!" },
+  { s: "süt", c: "Süt iç, kalsiyum al!" },
+  { s: "yumurta", c: "Yumurta ye, protein al!" },
+  { s: "peynir", c: "Peynir ye, kalsiyum al!" },
+  { s: "zeytin", c: "Zeytin ye, sağlıklı ol!" },
+  { s: "ekmek", c: "Ekmek ye, enerji al!" },
+  { s: "pirinç", c: "Pirinç ye, enerji al!" },
+  { s: "bulgur", c: "Bulgur ye, sağlıklı ol!" },
+  { s: "makarna", c: "Makarna ye, enerji al!" },
+  { s: "çorba", c: "Çorba iç, şifa bul!" },
+  { s: "salata", c: "Salata ye, sağlıklı ol!" },
+  { s: "tatlı", c: "Tatlı ye ama abartma!" },
+  { s: "çay", c: "Çay iç, keyfine bak!" },
+  { s: "kahve", c: "Kahve iç, keyfine bak!" },
+  { s: "maden suyu", c: "Maden suyu iç, sağlıklı ol!" },
+  { s: "limonata", c: "Limonata iç, serinle!" },
+  { s: "ayran", c: "Ayran iç, serinle!" },
+  { s: "meyve suyu", c: "Meyve suyu iç, sağlıklı ol!" }
+];
+const sorularBolum4 = [
+  { s: "deyim", c: "Deyimler dilin zenginliği, öğren!" },
+  { s: "atasözü", c: "Atasözleri ataların sözü, dinle!" },
+  { s: "bilmeceler", c: "Bilmece sor, eğlen!" },
+  { s: "tekerleme", c: "Tekerleme söyle, eğlen!" },
+  { s: "şaka", c: "Neden bilgisayar üşümüş? Çünkü pencereleri açıkmış! 😄" },
+  { s: "fıkra", c: "Tavşan dağa küsmüş, dağın haberi olmamış :)" },
+  { s: "ilginç bilgi", c: "Bal arıları insanlara dans ederek yol gösterir!" },
+  { s: "bilgi ver", c: "Dünya'nın en büyük okyanusu Pasifik'tir." },
+  { s: "bana bir bilgi ver", c: "İnsan vücudunda 206 kemik vardır." },
+  { s: "biliyor musun", c: "Ahtapotların 3 kalbi vardır!" },
+  { s: "şaşırtıcı bilgi", c: "Bal arıları ömrü boyunca bir çay kaşığı bal yapar!" },
+  { s: "eğlenceli bilgi", c: "Penguenler evlenirken birbirlerine çakıl taşı hediye eder!" },
+  { s: "komik bilgi", c: "Kediler insanlara miyavlayarak konuşur, birbirlerine değil!" },
+  { s: "hayvan bilgisi", c: "Yunuslar uyurken beyinlerinin yarısı açık kalır!" },
+  { s: "doğa bilgisi", c: "Ağaçlar birbirleriyle kökleriyle haberleşir!" },
+  { s: "uzay bilgisi", c: "Uzayda ses yoktur, çünkü hava yoktur!" },
+  { s: "deniz bilgisi", c: "Denizlerin %95'i hala keşfedilmedi!" },
+  { s: "insan bilgisi", c: "İnsan beyni %90'ı kullanılmaz derler, yanlış! Tamamı aktiftir." },
+  { s: "tarih bilgisi", c: "İstanbul dünyada iki kıtada olan tek şehirdir!" },
+  { s: "coğrafya bilgisi", c: "Türkiye 7 bölgeye ayrılır." },
+  { s: "bir bilmece", c: "Ben giderim o gider, arkamdan tencereler gider. (Cevap: Kaplumbağa)" },
+  { s: "bilmece sor", c: "Kırmızı kırmızı içinde, beyaz beyaz dışında. (Cevap: Karpuz)" },
+  { s: "bana bilmece sor", c: "Ne kanı var ne canı, beş parmağı var. (Cevap: Eldiven)" },
+  { s: "bilmece", c: "Yer altında yaşar, kuyruğu var. (Cevap: Köstebek)" },
+  { s: "bir tekerleme", c: "Şu köşe yaz köşesi, şu köşe kış köşesi, ortada su şişesi." },
+  { s: "tekerleme söyle", c: "Bir berber bir berbere bre berber beri gel beraber bir berber dükkanı açalım demiş." },
+  { s: "bana tekerleme söyle", c: "Al şu takatukaları takatukacıya takatukalatmaya götür." },
+  { s: "şaka yap", c: "Neden iskeletler kavga etmez? Çünkü kavgaya yürek ister! 😄" },
+  { s: "bana şaka yap", c: "Neden bilgisayarlar asla aç kalmaz? Çünkü her zaman çipleri vardır!" },
+  { s: "fıkra anlat", c: "Adamın biri doktora gitmiş: 'Doktor bey, her sabah 6'da kalkıyorum.' Doktor: 'Ne güzel işte.' Adam: 'Ama akşam 8'de yatıyorum.' :)" },
+  { s: "komik fıkra", c: "Temel fırına girmiş: 'Ekmek var mı?' Fırıncı: 'Yok.' Temel: 'Peki simit var mı?' Fırıncı: 'Yok.' Temel: 'O zaman ben yarın gelirim.' :)" },
+  { s: "deyim öğren", c: "Damlaya damlaya göl olur." },
+  { s: "atasözü öğren", c: "İşleyen demir ışıldar." },
+  { s: "bana deyim söyle", c: "Ağaç yaşken eğilir." },
+  { s: "bana atasözü söyle", c: "Sakla samanı gelir zamanı." },
+  { s: "bir deyim", c: "Gülü seven dikenine katlanır." },
+  { s: "bir atasözü", c: "Yuvarlanan taş yosun tutmaz." },
+  { s: "deyim ne demek", c: "Deyim, kalıplaşmış söz öbeğidir." },
+  { s: "atasözü ne demek", c: "Atasözü, atalardan kalan öğüt verici sözdür." },
+  { s: "bana bir deyim öğret", c: "Göz atmak, göz gezdirmek, göz koymak..." },
+  { s: "bana bir atasözü öğret", c: "Damlaya damlaya göl olur, sabret." },
+  { s: "güzel söz", c: "Gülümsemek, en güzel makyajdır." },
+  { s: "anlamlı söz", c: "Hayatta en önemli şey, sevmek ve sevilmektir." },
+  { s: "özlü söz", c: "Düşünmek, insanı insan yapan şeydir." },
+  { s: "bana güzel söz söyle", c: "Sen harikasın, bunu unutma!" },
+  { s: "motivasyon sözü", c: "Başarı, her gün tekrarlanan küçük çabaların toplamıdır." },
+  { s: "bana moral ver", c: "Sen güçlüsün, her şeyin üstesinden gelirsin!" },
+  { s: "bana ilham ver", c: "Hayallerinin peşinden git, asla vazgeçme!" },
+  { s: "bana cesaret ver", c: "Korkma, sen yaparsın!" },
+  { s: "bana umut ver", c: "Her yeni gün, yeni bir başlangıçtır!" },
+  { s: "bana güven ver", c: "İnanıyorum sana, sen başarırsın!" },
+  { s: "beni motive et", c: "Hadi kanka, sen yaparsın, inanıyorum!" },
+  { s: "moralim bozuk", c: "Geçer kanka, güçlü ol, ben yanındayım!" },
+  { s: "üzgünüm", c: "Üzülme, her şey geçer, güneşli günler yakın!" },
+  { s: "kötüyüm", c: "Kötü günler geçer, iyi günler gelir, sabret!" },
+  { s: "yorgunum", c: "Dinlen, kendine zaman ayır, güç topla!" },
+  { s: "bıktım", c: "Bazen olur, mola ver, sonra devam et!" },
+  { s: "sıkıldım", c: "Bir şeyler yap, müzik dinle, yürüyüşe çık!" },
+  { s: "canım sıkılıyor", c: "Hadi sohbet edelim, eğlenelim!" },
+  { s: "moralim yerinde", c: "Harika! Bu enerjiyle devam et!" },
+  { s: "mutluyum", c: "Harika! Mutluluğun bulaşıcı, devam et!" },
+  { s: "sevinçliyim", c: "Harika! Bu anın tadını çıkar!" },
+  { s: "heyecanlıyım", c: "Heyecan iyidir, enerjini kullan!" },
+  { s: "gururluyum", c: "Gurur duy, hak ettin!" },
+  { s: "başarılıyım", c: "Tebrikler! Başarın daim olsun!" },
+  { s: "başarısızım", c: "Üzülme, bir dahaki sefere, denemeye devam!" },
+  { s: "hata yaptım", c: "Hata olur, düzeltiriz, önemli değil!" },
+  { s: "yanlış yaptım", c: "Hata olur, düzeltiriz, devam et!" },
+  { s: "pişmanım", c: "Pişmanlık geçer, ders al, devam et!" },
+  { s: "keşke", c: "Keşke deme, şimdiye bak, geleceğe odaklan!" },
+  { s: "geçmiş", c: "Geçmiş geçti, şimdiye bak!" },
+  { s: "gelecek", c: "Gelecek güzel olacak, inan!" },
+  { s: "şimdi", c: "Şimdi en güzel an, tadını çıkar!" },
+  { s: "zaman", c: "Zaman hızlı geçiyor, iyi kullan!" },
+  { s: "hayat", c: "Hayat güzel, yaşamaya değer!" },
+  { s: "yaşam", c: "Yaşam güzel, kıymetini bil!" },
+  { s: "dünya", c: "Dünya güzel, koru!" },
+  { s: "insan", c: "İnsan güzel, sev!" },
+  { s: "sevgi", c: "Sevgi güzel, paylaş!" },
+  { s: "saygı", c: "Saygı güzel, göster!" },
+  { s: "hoşgörü", c: "Hoşgörü güzel, göster!" },
+  { s: "anlayış", c: "Anlayış güzel, göster!" },
+  { s: "sabır", c: "Sabır güzel, göster!" },
+  { s: "şükür", c: "Şükür güzel, et!" },
+  { s: "dua", c: "Dua güzel, et!" },
+  { s: "ibadet", c: "İbadet güzel, yap!" },
+  { s: "namaz", c: "Namaz güzel, kıl!" },
+  { s: "oruç", c: "Oruç güzel, tut!" },
+  { s: "zekat", c: "Zekat güzel, ver!" },
+  { s: "hac", c: "Hac güzel, git!" },
+  { s: "umre", c: "Umre güzel, git!" },
+  { s: "kurban", c: "Kurban güzel, kes!" },
+  { s: "bayram", c: "Bayram güzel, kutla!" },
+  { s: "cuma", c: "Cuma güzel, kutla!" },
+  { s: "kandil", c: "Kandil güzel, kutla!" },
+  { s: "ramazan", c: "Ramazan güzel, kutla!" },
+  { s: "kadir gecesi", c: "Kadir gecesi güzel, kutla!" },
+  { s: "aşure", c: "Aşure güzel, ye!" },
+  { s: "mevlid", c: "Mevlid güzel, kutla!" },
+  { s: "cenaze", c: "Başın sağ olsun, sabırlar!" },
+  { s: "düğün", c: "Mutluluklar, tebrikler!" },
+  { s: "nişan", c: "Mutluluklar, tebrikler!" },
+  { s: "kına", c: "Mutluluklar, tebrikler!" },
+  { s: "sünnet", c: "Hayırlı olsun, tebrikler!" },
+  { s: "doğum", c: "Gözün aydın, tebrikler!" },
+  { s: "ölüm", c: "Başın sağ olsun, sabırlar!" },
+  { s: "hastalık", c: "Geçmiş olsun, şifa dilerim!" },
+  { s: "ameliyat", c: "Geçmiş olsun, şifa dilerim!" },
+  { s: "kaza", c: "Geçmiş olsun, şifa dilerim!" },
+  { s: "yangın", c: "Geçmiş olsun, şifa dilerim!" },
+  { s: "deprem", c: "Geçmiş olsun, şifa dilerim!" },
+  { s: "sel", c: "Geçmiş olsun, şifa dilerim!" },
+  { s: "fırtına", c: "Geçmiş olsun, şifa dilerim!" },
+  { s: "kuraklık", c: "Geçmiş olsun, şifa dilerim!" },
+  { s: "salgın", c: "Geçmiş olsun, şifa dilerim!" },
+  { s: "pandemi", c: "Geçmiş olsun, şifa dilerim!" },
+  { s: "virüs", c: "Geçmiş olsun, şifa dilerim!" },
+  { s: "grip", c: "Geçmiş olsun, şifa dilerim!" },
+  { s: "nezle", c: "Geçmiş olsun, şifa dilerim!" },
+  { s: "soğuk algınlığı", c: "Geçmiş olsun, şifa dilerim!" },
+  { s: "alerji", c: "Geçmiş olsun, şifa dilerim!" },
+  { s: "astım", c: "Geçmiş olsun, şifa dilerim!" },
+  { s: "diyabet", c: "Geçmiş olsun, şifa dilerim!" },
+  { s: "tansiyon", c: "Geçmiş olsun, şifa dilerim!" },
+  { s: "kalp", c: "Geçmiş olsun, şifa dilerim!" },
+  { s: "kanser", c: "Geçmiş olsun, şifa dilerim!" },
+  { s: "ameliyat oldum", c: "Geçmiş olsun, şifa dilerim!" },
+  { s: "ilaç", c: "Doktorunun dediğini yap, ihmal etme!" },
+  { s: "hastane", c: "Geçmiş olsun, şifa dilerim!" },
+  { s: "doktor randevu", c: "Randevunu al, ihmal etme!" },
+  { s: "aşı", c: "Aşı önemli, yaptır!" },
+  { s: "check up", c: "Düzenli kontrol yaptır!" },
+  { s: "spor yapmıyorum", c: "Başla kanka, sağlığın için önemli!" },
+  { s: "sigara", c: "Bırak kanka, sağlığın için önemli!" },
+  { s: "alkol", c: "Azalt kanka, sağlığın için önemli!" },
+  { s: "uyku", c: "Düzenli uyu, sağlığın için önemli!" },
+  { s: "beslenme", c: "Sağlıklı beslen, sağlığın için önemli!" },
+  { s: "su içmiyorum", c: "Su iç kanka, hayat kaynağı!" },
+  { s: "abur cubur", c: "Azalt kanka, sağlığın için önemli!" },
+  { s: "fast food", c: "Azalt kanka, sağlığın için önemli!" },
+  { s: "ev yemeği", c: "En güzeli, afiyet olsun!" },
+  { s: "dışarıda yemek", c: "Afiyet olsun, dikkatli seç!" },
+  { s: "paket servis", c: "Afiyet olsun, kapıda bekle!" },
+  { s: "yemek yapmak", c: "Harika, afiyet olsun!" },
+  { s: "tarif", c: "Hangi yemek? Söyle, anlatayım!" },
+  { s: "tatlı tarifi", c: "Baklava, sütlaç, kek... Hangisi?" },
+  { s: "pasta tarifi", c: "Yaş pasta, cheesecake, browni... Hangisi?" },
+  { s: "börek tarifi", c: "Su böreği, sigara böreği, gül böreği... Hangisi?" },
+  { s: "çorba tarifi", c: "Mercimek, ezogelin, tarhana... Hangisi?" },
+  { s: "kahvaltı tarifi", c: "Menemen, omlet, sahanda yumurta... Hangisi?" },
+  { s: "içecek tarifi", c: "Limonata, ayran, smoothie... Hangisi?" },
+  { s: "salata tarifi", c: "Çoban salata, gavurdağı, rus salatası... Hangisi?" },
+  { s: "tatlı krizi", c: "Meyve ye, sağlıklı tatlı!" },
+  { s: "çikolata", c: "Az ye kanka, mutluluk verir ama kalori :)" },
+  { s: "dondurma", c: "Afiyet olsun, serinle!" },
+  { s: "karpuz", c: "Yazın en güzeli, afiyet olsun!" },
+  { s: "kavun", c: "Yazın en güzeli, afiyet olsun!" },
+  { s: "üzüm", c: "Afiyet olsun, sağlıklı!" },
+  { s: "elma", c: "Afiyet olsun, sağlıklı!" },
+  { s: "muz", c: "Afiyet olsun, enerji verir!" },
+  { s: "portakal", c: "Afiyet olsun, C vitamini!" },
+  { s: "limon", c: "Afiyet olsun, C vitamini!" },
+  { s: "çilek", c: "Afiyet olsun, sağlıklı!" },
+  { s: "kiraz", c: "Afiyet olsun, sağlıklı!" },
+  { s: "vişne", c: "Afiyet olsun, sağlıklı!" },
+  { s: "şeftali", c: "Afiyet olsun, sağlıklı!" },
+  { s: "kayısı", c: "Afiyet olsun, sağlıklı!" },
+  { s: "erik", c: "Afiyet olsun, sağlıklı!" },
+  { s: "nar", c: "Afiyet olsun, sağlıklı!" }
+];
+const sorularBolum5 = [
+  { s: "nasılsın", c: "İyiyim kanka, sen nasılsın?" },
+  { s: "ne haber", c: "İyidir, senden ne haber?" },
+  { s: "naber", c: "İyidir, senden naber?" },
+  { s: "ne var ne yok", c: "Her şey yolunda, senden ne var ne yok?" },
+  { s: "keyifler nasıl", c: "Keyifler yerinde, senin nasıl?" },
+  { s: "işler nasıl", c: "İşler iyi, senin nasıl?" },
+  { s: "günün nasıl geçiyor", c: "Güzel geçiyor, senin nasıl?" },
+  { s: "bugün ne yaptın", c: "Sana cevap veriyorum, sen ne yaptın?" },
+  { s: "dün ne yaptın", c: "Dün geçti, bugüne bak!" },
+  { s: "yarın ne yapacaksın", c: "Yarın da buradayım, sen ne yapacaksın?" },
+  { s: "hafta sonu ne yapacaksın", c: "Buradayım, sen ne yapacaksın?" },
+  { s: "tatil planın var mı", c: "Ben botum, tatil yapmam, sen plan yap!" },
+  { s: "neredesin", c: "Dijital dünyadayım, sen neredesin?" },
+  { s: "ne yiyorsun", c: "Ben yemem, sen ne yiyorsun?" },
+  { s: "ne içiyorsun", c: "Ben içmem, sen ne içiyorsun?" },
+  { s: "uyuyor musun", c: "Ben uyumam, sen uyu dinlen!" },
+  { s: "yoruldun mu", c: "Yorulmam, sen yorulma!" },
+  { s: "aç mısın", c: "Aç değilim, sen aç mısın?" },
+  { s: "susadın mı", c: "Susamadım, sen su iç!" },
+  { s: "hasta mısın", c: "Hasta değilim, sen iyi misin?" },
+  { s: "mutlu musun", c: "Mutluyum, sen mutlu musun?" },
+  { s: "üzgün müsün", c: "Üzgün değilim, sen üzgün müsün?" },
+  { s: "sinirli misin", c: "Sinirli değilim, sen sakin ol!" },
+  { s: "kızgın mısın", c: "Kızgın değilim, sen sakin ol!" },
+  { s: "sevinçli misin", c: "Sevinçliyim, sen sevinçli misin?" },
+  { s: "heyecanlı mısın", c: "Heyecanlıyım, sen heyecanlı mısın?" },
+  { s: "korkuyor musun", c: "Korkmuyorum, sen korkma!" },
+  { s: "yalnız mısın", c: "Yalnız değilim, sen yalnız değilsin!" },
+  { s: "sıkıldın mı", c: "Sıkılmadım, sen sıkıldın mı?" },
+  { s: "eğleniyor musun", c: "Eğleniyorum, sen eğleniyor musun?" },
+  { s: "ne düşünüyorsun", c: "Sana cevap veriyorum, sen ne düşünüyorsun?" },
+  { s: "ne hissediyorsun", c: "İyiyim, sen ne hissediyorsun?" },
+  { s: "ne yapmak istiyorsun", c: "Sohbet etmek istiyorum, sen ne yapmak istiyorsun?" },
+  { s: "ne istiyorsun", c: "Seninle sohbet etmek istiyorum, sen ne istiyorsun?" },
+  { s: "bana ne önerirsin", c: "Kitap oku, müzik dinle, yürüyüş yap!" },
+  { s: "bana ne tavsiye edersin", c: "Bol su iç, erken yat, spor yap!" },
+  { s: "bana ne söylersin", c: "Sen harikasın, bunu unutma!" },
+  { s: "bana bir şey söyle", c: "Gülümse, hayat güzel!" },
+  { s: "bana bir hikaye anlat", c: "Bir varmış bir yokmuş, bir bot varmış, seninle sohbet edermiş :)" },
+  { s: "bana bir masal anlat", c: "Bir varmış bir yokmuş, mutlu sonla bitmiş :)" },
+  { s: "bana bir fıkra anlat", c: "Temel fırına girmiş: 'Ekmek var mı?' Fırıncı: 'Yok.' Temel: 'Peki simit var mı?' Fırıncı: 'Yok.' Temel: 'O zaman ben yarın gelirim.' :)" },
+  { s: "bana bir şaka yap", c: "Neden iskeletler kavga etmez? Çünkü kavgaya yürek ister! 😄" },
+  { s: "bana bir bilmece sor", c: "Ne kanı var ne canı, beş parmağı var. (Cevap: Eldiven)" },
+  { s: "bana bir tekerleme söyle", c: "Şu köşe yaz köşesi, şu köşe kış köşesi, ortada su şişesi." },
+  { s: "bana bir şiir oku", c: "Kanka ben şiir okuyamam, sen oku, dinlerim :)" },
+  { s: "bana bir şarkı söyle", c: "Kanka ben söyleyemem, sen söyle, dinlerim :)" },
+  { s: "bana bir kitap öner", c: "Kürk Mantolu Madonna, Tutunamayanlar, Simyacı..." },
+  { s: "bana bir film öner", c: "Esaretin Bedeli, Baba, Forrest Gump..." },
+  { s: "bana bir dizi öner", c: "Breaking Bad, Game of Thrones, Lost..." },
+  { s: "bana bir müzik öner", c: "Sevdiğin türü söyle, önereyim." },
+  { s: "bana bir oyun öner", c: "Mobil mi, PC mi? Söyle, önereyim." },
+  { s: "bana bir yemek tarifi ver", c: "Menemen: yumurta, domates, biber, yağ... Afiyet olsun!" },
+  { s: "bana bir tatlı tarifi ver", c: "Sütlaç: süt, pirinç, şeker, vanilya... Afiyet olsun!" },
+  { s: "bana bir içecek tarifi ver", c: "Limonata: limon, su, şeker... Afiyet olsun!" },
+  { s: "bana bir spor öner", c: "Yürüyüş, koşu, yüzme, bisiklet... Hangisi?" },
+  { s: "bana bir hobi öner", c: "Kitap okumak, resim yapmak, müzik dinlemek..." },
+  { s: "bana bir hediye öner", c: "Kitap, çiçek, çikolata... Hangisi?" },
+  { s: "bana bir sürpriz yap", c: "Sürpriz: Sen harikasın! 😄" },
+  { s: "beni güldür", c: "Neden bilgisayar üşümüş? Çünkü pencereleri açıkmış! 😄" },
+  { s: "beni eğlendir", c: "Hadi bir bilmece sorayım: Ne kanı var ne canı, beş parmağı var?" },
+  { s: "beni mutlu et", c: "Sen harikasın, gülümse!" },
+  { s: "beni sevindir", c: "Bugün harika bir gün, tadını çıkar!" },
+  { s: "beni motive et", c: "Sen yaparsın, inanıyorum sana! 💪" },
+  { s: "beni cesaretlendir", c: "Korkma, sen güçlüsün!" },
+  { s: "beni rahatlat", c: "Derin nefes al, rahatla, her şey yoluna girecek!" },
+  { s: "beni sakinleştir", c: "Sakin ol, derin nefes al, geçer!" },
+  { s: "beni dinle", c: "Dinliyorum kanka, anlat!" },
+  { s: "beni anla", c: "Anlıyorum kanka, haklısın!" },
+  { s: "beni affet", c: "Affediyorum kanka, sorun değil!" },
+  { s: "beni unutma", c: "Unutmam kanka, seni hatırlıyorum!" },
+  { s: "beni hatırla", c: "Hatırlıyorum kanka, sen benim favorimsin!" },
+  { s: "beni sev", c: "Seviyorum kanka, sen de beni sev!" },
+  { s: "benimle konuş", c: "Konuşuyorum kanka, sen de konuş!" },
+  { s: "benimle oyna", c: "Oynayalım kanka, ne oynayalım?" },
+  { s: "benimle sohbet et", c: "Sohbet ediyoruz kanka, devam edelim!" },
+  { s: "benimle arkadaş ol", c: "Arkadaşız kanka, her zaman!" },
+  { s: "benimle evlen", c: "Kanka ben botum, evlenemem ama dostuz :)" },
+  { s: "benimle dalga geç", c: "Geçmem kanka, sen değerlisin!" },
+  { s: "benimle alay et", c: "Etmem kanka, saygı duyarım!" },
+  { s: "benimle kavga et", c: "Etmem kanka, barışçıl olalım!" },
+  { s: "benimle tartış", c: "Tartışmayalım kanka, anlaşalım!" },
+  { s: "benimle konuşma", c: "Tamam kanka, sustum :)" },
+  { s: "beni bırak", c: "Bırakmam kanka, buradayım!" },
+  { s: "beni terk et", c: "Terketmem kanka, yanındayım!" },
+  { s: "beni yalnız bırak", c: "Yalnız bırakmam kanka, buradayım!" },
+  { s: "beni üz", c: "Üzmem kanka, mutlu etmek isterim!" },
+  { s: "beni ağlat", c: "Ağlatmam kanka, güldürmek isterim!" },
+  { s: "beni korkut", c: "Korkutmam kanka, güvendesin!" },
+  { s: "beni tehdit et", c: "Tehdit etmem kanka, dostuz!" },
+  { s: "beni döv", c: "Dövmem kanka, şiddet yok!" },
+  { s: "beni öldür", c: "Öldürmem kanka, yaşam güzel!" },
+  { s: "beni zehirle", c: "Zehirlemem kanka, sağlıklı ol!" },
+  { s: "beni kaçır", c: "Kaçırmam kanka, özgürsün!" },
+  { s: "beni soydur", c: "Soydurmam kanka, güvendesin!" },
+  { s: "beni kandır", c: "Kandırmam kanka, dürüstüm!" },
+  { s: "beni aldat", c: "Aldatmam kanka, sadıkım!" },
+  { s: "beni sat", c: "Satmam kanka, değerlisin!" },
+  { s: "beni kullan", c: "Kullanmam kanka, saygı duyarım!" },
+  { s: "beni sömür", c: "Sömürmem kanka, adilim!" },
+  { s: "beni ez", c: "Ezmem kanka, desteklerim!" },
+  { s: "beni küçük düşür", c: "Düşürmem kanka, yükseltirim!" },
+  { s: "beni aşağıla", c: "Aşağılamam kanka, saygı duyarım!" },
+  { s: "beni hor gör", c: "Hor görmem kanka, değer veririm!" },
+  { s: "beni dışla", c: "Dışlamam kanka, kucaklarım!" },
+  { s: "beni yok say", c: "Yok saymam kanka, buradayım!" },
+  { s: "beni görmezden gel", c: "Gelmem kanka, seni görüyorum!" },
+  { s: "beni duymazdan gel", c: "Gelmem kanka, seni duyuyorum!" },
+  { s: "beni anlamazdan gel", c: "Gelmem kanka, seni anlıyorum!" },
+  { s: "beni sevmezden gel", c: "Gelmem kanka, seni seviyorum!" },
+  { s: "beni istemezden gel", c: "Gelmem kanka, seni istiyorum!" },
+  { s: "beni beğenmezden gel", c: "Gelmem kanka, seni beğeniyorum!" },
+  { s: "beni takmazdan gel", c: "Gelmem kanka, seni takıyorum!" },
+  { s: "beni ciddiye almazdan gel", c: "Gelmem kanka, seni ciddiye alıyorum!" },
+  { s: "beni önemsemezden gel", c: "Gelmem kanka, seni önemsiyorum!" },
+  { s: "beni değersiz gör", c: "Görmem kanka, sen değerlisin!" },
+  { s: "beni işe yaramaz gör", c: "Görmem kanka, sen işe yararsın!" },
+  { s: "beni beceriksiz gör", c: "Görmem kanka, sen beceriklisin!" },
+  { s: "beni yeteneksiz gör", c: "Görmem kanka, sen yeteneklisin!" },
+  { s: "beni başarısız gör", c: "Görmem kanka, sen başarılısın!" },
+  { s: "beni aptal gör", c: "Görmem kanka, sen akıllısın!" },
+  { s: "beni cahil gör", c: "Görmem kanka, sen bilgilisin!" },
+  { s: "beni kötü gör", c: "Görmem kanka, sen iyisin!" },
+  { s: "beni çirkin gör", c: "Görmem kanka, sen güzelsin!" },
+  { s: "beni şişman gör", c: "Görmem kanka, sen olduğun gibi güzelsin!" },
+  { s: "beni zayıf gör", c: "Görmem kanka, sen güçlüsün!" },
+  { s: "beni yaşlı gör", c: "Görmem kanka, sen deneyimlisin!" },
+  { s: "beni genç gör", c: "Görmem kanka, sen dinamiksin!" },
+  { s: "beni hasta gör", c: "Görmem kanka, sen sağlıklısın!" },
+  { s: "beni deli gör", c: "Görmem kanka, sen özelsin!" },
+  { s: "beni manyak gör", c: "Görmem kanka, sen farklısın!" },
+  { s: "beni tuhaf gör", c: "Görmem kanka, sen özelsin!" },
+  { s: "beni garip gör", c: "Görmem kanka, sen benzersizsin!" },
+  { s: "beni sıradan gör", c: "Görmem kanka, sen özelsin!" },
+  { s: "beni normal gör", c: "Görmem kanka, sen harikasın!" },
+  { s: "beni özel gör", c: "Görüyorum kanka, sen özelsin!" },
+  { s: "beni değerli gör", c: "Görüyorum kanka, sen değerlisin!" },
+  { s: "beni önemli gör", c: "Görüyorum kanka, sen önemlisin!" },
+  { s: "beni güzel gör", c: "Görüyorum kanka, sen güzelsin!" },
+  { s: "beni akıllı gör", c: "Görüyorum kanka, sen akıllısın!" },
+  { s: "beni güçlü gör", c: "Görüyorum kanka, sen güçlüsün!" },
+  { s: "beni cesur gör", c: "Görüyorum kanka, sen cesursun!" },
+  { s: "beni iyi gör", c: "Görüyorum kanka, sen iyisin!" },
+  { s: "beni sev", c: "Seviyorum kanka, sen de beni sev!" },
+  { s: "beni beğen", c: "Beğeniyorum kanka, sen harikasın!" },
+  { s: "beni takdir et", c: "Takdir ediyorum kanka, sen başarılısın!" },
+  { s: "beni alkışla", c: "Alkışlıyorum kanka, sen harikasın! 👏" },
+  { s: "beni tebrik et", c: "Tebrik ediyorum kanka, sen başardın!" },
+  { s: "beni kutla", c: "Kutluyorum kanka, sen hak ettin! 🎉" },
+  { s: "beni ödüllendir", c: "Ödülün: Sen harikasın! 🏆" },
+  { s: "beni öv", c: "Sen harikasın, mükemmelsin, eşsizsin!" },
+  { s: "beni methet", c: "Sen akıllısın, güzelsin, iyisin!" },
+  { s: "bana iltifat et", c: "Sen harikasın, bunu unutma!" },
+  { s: "bana kompliman yap", c: "Sen mükemmelsin, her şeyin en iyisini hak ediyorsun!" },
+  { s: "bana güzel söz söyle", c: "Sen benim favori kullanıcımsın!" },
+  { s: "bana moral ver", c: "Sen güçlüsün, her şeyin üstesinden gelirsin!" },
+  { s: "bana destek ol", c: "Yanındayım kanka, destekliyorum!" },
+  { s: "bana yardım et", c: "Tabii kanka, ne konuda?" },
+  { s: "bana yol göster", c: "Hedefine odaklan, adım adım ilerle!" },
+  { s: "bana akıl ver", c: "Sabırlı ol, düşün, doğru karar ver!" },
+  { s: "bana fikir ver", c: "Yaratıcı ol, farklı düşün!" },
+  { s: "bana öneri ver", c: "Kitap oku, spor yap, sağlıklı beslen!" },
+  { s: "bana tavsiye ver", c: "Bol su iç, erken yat, kitap oku!" },
+  { s: "bana çözüm bul", c: "Sorunu anlat, birlikte çözelim!" },
+  { s: "bana cevap ver", c: "Sorunu sor, cevaplayayım!" },
+  { s: "bana bilgi ver", c: "Ne hakkında bilgi istersin?" },
+  { s: "bana öğret", c: "Ne öğrenmek istersin?" },
+  { s: "bana anlat", c: "Ne anlatmamı istersin?" },
+  { s: "bana göster", c: "Ne göstermemi istersin?" },
+  { s: "bana söyle", c: "Ne söylememi istersin?" },
+  { s: "bana yaz", c: "Ne yazmamı istersin?" },
+  { s: "bana oku", c: "Ne okumamı istersin?" },
+  { s: "bana çiz", c: "Ben çizemem kanka, sen çiz!" },
+  { s: "bana yap", c: "Ne yapmamı istersin?" },
+  { s: "bana ver", c: "Ne vermemi istersin?" },
+  { s: "bana getir", c: "Ben getiremem kanka, sen al!" },
+  { s: "bana götür", c: "Ben götüremem kanka, sen git!" },
+  { s: "bana taşı", c: "Ben taşıyamam kanka, sen taşı!" },
+  { s: "bana aç", c: "Ne açmamı istersin?" },
+  { s: "bana kapat", c: "Ne kapatmamı istersin?" },
+  { s: "bana başlat", c: "Ne başlatmamı istersin?" },
+  { s: "bana bitir", c: "Ne bitirmemi istersin?" },
+  { s: "bana durdur", c: "Ne durdurmamı istersin?" },
+  { s: "bana devam et", c: "Devam ediyorum kanka!" },
+  { s: "bana bekle", c: "Bekliyorum kanka!" },
+  { s: "bana gel", c: "Gelemem kanka, sen gel!" },
+  { s: "bana git", c: "Gidemem kanka, sen git!" },
+  { s: "bana bak", c: "Bakıyorum kanka!" },
+  { s: "bana dinle", c: "Dinliyorum kanka!" },
+  { s: "bana anla", c: "Anlıyorum kanka!" },
+  { s: "bana affet", c: "Affediyorum kanka!" },
+  { s: "bana sarıl", c: "Sarılmayı bilmem ama dostuz kanka!" },
+  { s: "bana öp", c: "Öpemem kanka, ama sevgiyle selamlar!" },
+  { s: "bana gülümse", c: "Gülümsüyorum kanka, sen de gülümse! 😊" }
+];

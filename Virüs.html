@@ -34,7 +34,7 @@ button{padding:11px;margin:3px;background:#101020;color:cyan;border:1px solid cy
 <canvas id="c"></canvas>
 
 <!-- ============================================================
-     WORKER KAYNAĞI  (tarayıcı çalıştırmaz, sadece metin olarak durur)
+     WORKER KAYNAĞI
      ============================================================ -->
 <script id="worker-src" type="javascript/worker">
 "use strict";
@@ -58,9 +58,8 @@ const START_STARS     = 3000;
 const START_ORBS      = 200;
 const START_FLAMES    = 500;
 
-const GROW_MS            = 1;        // 1 ms'de bir seviye (arka planda da!)
-const MAX_GROW_PER_STEP  = 60;       // güvenlik valfi (donmayı önler, artırılabilir)
-const FRAME_MS           = 1000 / 60;
+const GROW_MS   = 1;          // 1 ms'de bir seviye
+const FRAME_MS  = 1000 / 60;  // 60 FPS hedef
 
 /* ---------------- yardımcılar ---------------- */
 function rand(a, b) { return a + Math.random() * (b - a); }
@@ -88,7 +87,7 @@ function initialize() {
   flames    = Array.from({ length: START_FLAMES }, makeFlame);
 }
 
-/* SINIRSIZ BÜYÜME — cap yok */
+/* SINIRSIZ BÜYÜME — hiçbir cap yok */
 function growOneLevel() {
   for (let i = 0; i < 200; i++) particles.push(makeParticle());
   for (let i = 0; i < 30; i++)  stars.push(makeStar());
@@ -235,10 +234,7 @@ function render() {
 }
 
 /* ============================================================
-   ARKA PLAN ZAMANLAYICISI
-   setTimeout/setInterval DEĞİL, MessageChannel kullanıyoruz.
-   Tarayıcı arka planda timer'ları 1 sn'ye kısar ama
-   postMessage task'larını kısmıyor → kesintisiz çalışır.
+   ARKA PLAN ZAMANLAYICISI (MessageChannel)
    ============================================================ */
 const channel = new MessageChannel();
 let spinning = false;
@@ -256,18 +252,16 @@ function onTick() {
 
   const now = performance.now();
 
-  /* ---- 1 ms'lik büyüme (arka planda da devam eder) ---- */
+  /* ---- 1 ms'lik SINIRSIZ büyüme ---- */
   if (lastGrow === 0) lastGrow = now;
   growAccum += (now - lastGrow);
   lastGrow = now;
 
-  let steps = 0;
-  while (growAccum >= GROW_MS && steps < MAX_GROW_PER_STEP) {
+  // Güvenlik valfi YOK: biriken süre ne kadarsa o kadar artır.
+  while (growAccum >= GROW_MS) {
     growOneLevel();
     growAccum -= GROW_MS;
-    steps++;
   }
-  if (steps >= MAX_GROW_PER_STEP) growAccum = 0; // borç sil, donmayı önle
 
   /* ---- kare çizimi (60 FPS hedef) ---- */
   if (now - lastFrame >= FRAME_MS) {
@@ -276,7 +270,7 @@ function onTick() {
     frames++;
   }
 
-  /* ---- istatistikleri ana thread'e yolla ---- */
+  /* ---- istatistikler ---- */
   if (now - lastStats >= 250) {
     const dt = now - lastStats;
     postMessage({
@@ -291,7 +285,6 @@ function onTick() {
     lastStats = now;
   }
 
-  /* kendini tekrar kuyruğa koy — event loop'a da nefes verir */
   channel.port2.postMessage(0);
 }
 
@@ -348,7 +341,7 @@ self.onmessage = function (e) {
 </script>
 
 <!-- ============================================================
-     ANA THREAD — sadece arayüz ve worker yönetimi
+     ANA THREAD
      ============================================================ -->
 <script>
 (function () {
@@ -367,7 +360,6 @@ self.onmessage = function (e) {
     return;
   }
 
-  /* ---- ölçü ---- */
   const dpr = () => Math.min(devicePixelRatio || 1, 2);
   function measure() {
     return {
@@ -376,7 +368,6 @@ self.onmessage = function (e) {
     };
   }
 
-  /* ---- worker'ı başlat ---- */
   const src = document.getElementById("worker-src").textContent;
   const worker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
 
@@ -384,7 +375,6 @@ self.onmessage = function (e) {
   const size = measure();
   worker.postMessage({ type: "init", canvas: offscreen, w: size.w, h: size.h }, [offscreen]);
 
-  /* ---- worker'dan gelen veriler ---- */
   worker.onmessage = ev => {
     const m = ev.data;
     if (m.type === "stats") {
@@ -402,13 +392,11 @@ self.onmessage = function (e) {
 
   worker.onerror = e => { $("status").textContent = "Hata: " + e.message; };
 
-  /* ---- resize ---- */
   addEventListener("resize", () => {
     const s = measure();
     worker.postMessage({ type: "resize", w: s.w, h: s.h });
   });
 
-  /* ---- butonlar ---- */
   $("start").onclick = () => worker.postMessage({ type: "start" });
   $("inc").onclick = () => worker.postMessage({ type: "inc" });
 })();

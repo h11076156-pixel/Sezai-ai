@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>⚡ EXTREME 10 ∞ 12K 1ms ⚡</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{margin:0;background:#02000a;color:#00ffff;font-family:Arial;text-align:center;overflow:hidden}
+h2{color:#ff00ff;text-shadow:0 0 20px magenta;margin:6px}
+#panel{background:#101020;padding:10px;line-height:1.8}
+canvas{width:100%;height:48vh;display:block}
+button{padding:11px;margin:3px;background:#101020;color:cyan;border:1px solid cyan;border-radius:8px;font-weight:bold}
+#level{font-size:23px;color:#ff00ff;text-shadow:0 0 10px magenta}
+</style>
+</head>
+<body>
+
+<h2>⚡ EXTREME 10 ∞ 12K 1ms ⚡</h2>
+
+<div id="panel">
+  <div id="level">YÜK: 1</div>
+  <div>FPS: <span id="fps">0.0</span></div>
+  <div>3D Yıldız: <span id="stars">0</span></div>
+  <div>Nesneler: <span id="objects">0</span></div>
+  <div>Süre: <span id="time">0.0</span>s</div>
+  <div>Durum: <span id="status">Bekliyor</span></div>
+  <div>
+    <button id="start">BAŞLAT</button>
+    <button id="inc">YÜK +1</button>
+  </div>
+</div>
+
+<canvas id="c"></canvas>
+
+<!-- ============================================================
+     WORKER KAYNAĞI  (tarayıcı çalıştırmaz, sadece metin olarak durur)
+     ============================================================ -->
+<script id="worker-src" type="javascript/worker">
+"use strict";
+
+/* ---------------- durum ---------------- */
+let canvas = null;
+let ctx = null;
+let W = 0, H = 0;
+
+let running = false;
+let tick = 0;
+let frames = 0;
+let started = 0, lastFrame = 0, lastStats = 0, lastGrow = 0, growAccum = 0;
+let level = 1;
+
+let particles = [], stars = [], orbs = [], planets = [], flames = [];
+
+/* ---------------- sabitler ---------------- */
+const START_PARTICLES = 12000;
+const START_STARS     = 3000;
+const START_ORBS      = 200;
+const START_FLAMES    = 500;
+
+const GROW_MS            = 1;        // 1 ms'de bir seviye (arka planda da!)
+const MAX_GROW_PER_STEP  = 60;       // güvenlik valfi (donmayı önler, artırılabilir)
+const FRAME_MS           = 1000 / 60;
+
+/* ---------------- yardımcılar ---------------- */
+function rand(a, b) { return a + Math.random() * (b - a); }
+
+function makeStar() {
+  return { x: rand(-W, W), y: rand(-H, H), z: rand(1, 1000), size: rand(1, 3), color: rand(180, 320) };
+}
+function makeParticle() {
+  return { x: rand(0, W), y: rand(0, H), vx: rand(-3, 3), vy: rand(-3, 3), r: rand(1, 5), h: rand(0, 360) };
+}
+function makeOrb() {
+  return { x: rand(0, W), y: rand(0, H), r: rand(15, 60), a: rand(0, 6.28) };
+}
+function makeFlame() {
+  return { x: rand(0, W), y: rand(0, H), v: rand(1, 4), r: rand(2, 6) };
+}
+
+function initialize() {
+  particles = Array.from({ length: START_PARTICLES + level * 100 }, makeParticle);
+  stars     = Array.from({ length: START_STARS + level * 15 }, makeStar);
+  orbs      = Array.from({ length: START_ORBS + level }, makeOrb);
+  planets   = Array.from({ length: 10 }, (_, i) => ({
+    a: rand(0, 6.28), r: rand(10, 30), distance: rand(35, 100), h: i * 55
+  }));
+  flames    = Array.from({ length: START_FLAMES }, makeFlame);
+}
+
+/* SINIRSIZ BÜYÜME — cap yok */
+function growOneLevel() {
+  for (let i = 0; i < 200; i++) particles.push(makeParticle());
+  for (let i = 0; i < 30; i++)  stars.push(makeStar());
+  for (let i = 0; i < 2; i++)   orbs.push(makeOrb());
+  for (let i = 0; i < 20; i++)  flames.push(makeFlame());
+  level++;
+}
+
+/* ---------------- çizim ---------------- */
+function background() {
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, `hsl(${tick % 360},80%,7%)`);
+  g.addColorStop(1, `hsl(${(tick + 130) % 360},80%,2%)`);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function draw3DStars() {
+  const cx = W / 2, cy = H / 2;
+  for (const s of stars) {
+    s.z -= 3;
+    if (s.z <= 1) { s.x = rand(-W, W); s.y = rand(-H, H); s.z = 1000; }
+    const k = 350 / s.z;
+    const x = cx + s.x * k;
+    const y = cy + s.y * k;
+    const size = Math.max(0.5, 4 * k);
+    if (x < 0 || x > W || y < 0 || y > H) continue;
+    ctx.fillStyle = `hsl(${s.color},100%,75%)`;
+    ctx.beginPath();
+    ctx.arc(x, y, size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function drawGalaxy() {
+  const cx = W / 2, cy = H / 2;
+  for (let arm = 0; arm < 3; arm++) {
+    for (let i = 0; i < 100; i++) {
+      const a = i * 0.12 + tick * 0.01 + arm * 2.09;
+      const r = i * 1.5;
+      const x = cx + Math.cos(a) * r;
+      const y = cy + Math.sin(a) * r * 0.55;
+      ctx.fillStyle = `hsla(${(i * 3 + tick) % 360},100%,65%,.65)`;
+      ctx.fillRect(x, y, 2, 2);
+    }
+  }
+}
+
+function drawParticles() {
+  const n = particles.length;
+  for (let i = 0; i < n; i++) {
+    const p = particles[i];
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0 || p.x > W) p.vx *= -1;
+    if (p.y < 0 || p.y > H) p.vy *= -1;
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, 6.28);
+    ctx.fillStyle = `hsl(${(p.h + tick) % 360},100%,60%)`;
+    ctx.shadowBlur = 20;
+    ctx.shadowColor = ctx.fillStyle;
+    ctx.fill();
+
+    if (i % 2 === 0 && n > 1) {
+      const q = particles[(i + 1) % n];
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(q.x, q.y);
+      ctx.strokeStyle = "rgba(0,255,255,.2)";
+      ctx.stroke();
+    }
+  }
+  ctx.shadowBlur = 0;
+}
+
+function drawOrbs() {
+  for (const o of orbs) {
+    o.a += 0.025;
+    const x = o.x + Math.cos(o.a) * 40;
+    const y = o.y + Math.sin(o.a) * 40;
+    const g = ctx.createRadialGradient(x, y, 1, x, y, o.r);
+    g.addColorStop(0, `hsla(${tick % 360},100%,75%,.9)`);
+    g.addColorStop(1, "transparent");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, o.r, 0, 6.28);
+    ctx.fill();
+  }
+}
+
+function drawPlanets() {
+  const cx = W / 2, cy = H / 2;
+  for (const p of planets) {
+    p.a += 0.012;
+    const x = cx + Math.cos(p.a) * p.distance;
+    const y = cy + Math.sin(p.a) * p.distance * 0.5;
+    const g = ctx.createRadialGradient(x - p.r * 0.3, y - p.r * 0.3, 1, x, y, p.r);
+    g.addColorStop(0, "white");
+    g.addColorStop(0.3, `hsl(${(p.h + tick) % 360},100%,60%)`);
+    g.addColorStop(1, "#090020");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, p.r, 0, 6.28); ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(x, y, p.r * 1.7, p.r * 0.45, 0.3, 0, 6.28);
+    ctx.strokeStyle = `hsla(${p.h},100%,70%,.6)`;
+    ctx.stroke();
+  }
+}
+
+function drawFlames() {
+  for (const f of flames) {
+    f.y -= f.v;
+    f.x += Math.sin(tick * 0.04 + f.y * 0.01) * 1.5;
+    if (f.y < 0) { f.y = H; f.x = rand(0, W); }
+    ctx.fillStyle = `hsla(${rand(15, 55)},100%,55%,.55)`;
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, f.r, 0, 6.28);
+    ctx.fill();
+  }
+}
+
+function drawFractal() {
+  const cx = W / 2, cy = H / 2;
+  for (let i = 0; i < 30; i++) {
+    const a = tick * 0.012 + i * 0.21;
+    const r = 20 + i * 5;
+    ctx.beginPath();
+    ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 10 + i * 0.5, 0, 6.28);
+    ctx.strokeStyle = `hsla(${(tick + i * 12) % 360},100%,65%,.5)`;
+    ctx.stroke();
+  }
+}
+
+function render() {
+  tick++;
+  background();
+  draw3DStars();
+  drawGalaxy();
+  drawPlanets();
+  drawFlames();
+  drawFractal();
+  drawOrbs();
+  drawParticles();
+}
+
+/* ============================================================
+   ARKA PLAN ZAMANLAYICISI
+   setTimeout/setInterval DEĞİL, MessageChannel kullanıyoruz.
+   Tarayıcı arka planda timer'ları 1 sn'ye kısar ama
+   postMessage task'larını kısmıyor → kesintisiz çalışır.
+   ============================================================ */
+const channel = new MessageChannel();
+let spinning = false;
+
+channel.port1.onmessage = onTick;
+
+function startSpin() {
+  if (spinning) return;
+  spinning = true;
+  channel.port2.postMessage(0);
+}
+
+function onTick() {
+  if (!running) { spinning = false; return; }
+
+  const now = performance.now();
+
+  /* ---- 1 ms'lik büyüme (arka planda da devam eder) ---- */
+  if (lastGrow === 0) lastGrow = now;
+  growAccum += (now - lastGrow);
+  lastGrow = now;
+
+  let steps = 0;
+  while (growAccum >= GROW_MS && steps < MAX_GROW_PER_STEP) {
+    growOneLevel();
+    growAccum -= GROW_MS;
+    steps++;
+  }
+  if (steps >= MAX_GROW_PER_STEP) growAccum = 0; // borç sil, donmayı önle
+
+  /* ---- kare çizimi (60 FPS hedef) ---- */
+  if (now - lastFrame >= FRAME_MS) {
+    lastFrame = now;
+    render();
+    frames++;
+  }
+
+  /* ---- istatistikleri ana thread'e yolla ---- */
+  if (now - lastStats >= 250) {
+    const dt = now - lastStats;
+    postMessage({
+      type: "stats",
+      fps: frames * 1000 / dt,
+      stars: stars.length,
+      objects: particles.length + stars.length + orbs.length + planets.length + flames.length,
+      time: (now - started) / 1000,
+      level: level
+    });
+    frames = 0;
+    lastStats = now;
+  }
+
+  /* kendini tekrar kuyruğa koy — event loop'a da nefes verir */
+  channel.port2.postMessage(0);
+}
+
+/* ---------------- kontrol ---------------- */
+function start() {
+  if (running) return;
+  running = true;
+  started = performance.now();
+  lastFrame = started;
+  lastStats = started;
+  lastGrow = started;
+  growAccum = 0;
+  frames = 0;
+  tick = 0;
+  initialize();
+  postMessage({ type: "status", text: "Çalışıyor ∞ 1ms (worker)" });
+  startSpin();
+}
+
+function increase() {
+  if (running) growOneLevel();
+  else level++;
+  postMessage({ type: "level", level: level });
+}
+
+/* ---------------- mesajlar ---------------- */
+self.onmessage = function (e) {
+  const m = e.data;
+  switch (m.type) {
+    case "init":
+      canvas = m.canvas;
+      ctx = canvas.getContext("2d", { alpha: false });
+      W = m.w; H = m.h;
+      canvas.width = W;
+      canvas.height = H;
+      ctx.fillStyle = "#02000a";
+      ctx.fillRect(0, 0, W, H);
+      break;
+
+    case "resize":
+      W = m.w; H = m.h;
+      if (canvas) { canvas.width = W; canvas.height = H; }
+      break;
+
+    case "start":
+      start();
+      break;
+
+    case "inc":
+      increase();
+      break;
+  }
+};
+</script>
+
+<!-- ============================================================
+     ANA THREAD — sadece arayüz ve worker yönetimi
+     ============================================================ -->
+<script>
+(function () {
+  "use strict";
+
+  const canvas = document.getElementById("c");
+  const $ = id => document.getElementById(id);
+
+  document.addEventListener("contextmenu", e => e.preventDefault());
+  document.addEventListener("selectstart", e => e.preventDefault());
+  document.addEventListener("copy", e => e.preventDefault());
+  document.addEventListener("cut", e => e.preventDefault());
+
+  if (!("OffscreenCanvas" in window) || !canvas.transferControlToOffscreen) {
+    $("status").textContent = "Tarayıcı OffscreenCanvas desteklemiyor";
+    return;
+  }
+
+  /* ---- ölçü ---- */
+  const dpr = () => Math.min(devicePixelRatio || 1, 2);
+  function measure() {
+    return {
+      w: Math.max(1, Math.round(innerWidth * dpr())),
+      h: Math.max(1, Math.round(innerHeight * 0.48 * dpr()))
+    };
+  }
+
+  /* ---- worker'ı başlat ---- */
+  const src = document.getElementById("worker-src").textContent;
+  const worker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+
+  const offscreen = canvas.transferControlToOffscreen();
+  const size = measure();
+  worker.postMessage({ type: "init", canvas: offscreen, w: size.w, h: size.h }, [offscreen]);
+
+  /* ---- worker'dan gelen veriler ---- */
+  worker.onmessage = ev => {
+    const m = ev.data;
+    if (m.type === "stats") {
+      $("fps").textContent = m.fps.toFixed(1);
+      $("stars").textContent = m.stars;
+      $("objects").textContent = m.objects;
+      $("time").textContent = m.time.toFixed(1);
+      $("level").textContent = "YÜK: " + m.level;
+    } else if (m.type === "status") {
+      $("status").textContent = m.text;
+    } else if (m.type === "level") {
+      $("level").textContent = "YÜK: " + m.level;
+    }
+  };
+
+  worker.onerror = e => { $("status").textContent = "Hata: " + e.message; };
+
+  /* ---- resize ---- */
+  addEventListener("resize", () => {
+    const s = measure();
+    worker.postMessage({ type: "resize", w: s.w, h: s.h });
+  });
+
+  /* ---- butonlar ---- */
+  $("start").onclick = () => worker.postMessage({ type: "start" });
+  $("inc").onclick = () => worker.postMessage({ type: "inc" });
+})();
+</script>
+
+</body>
+</html>
